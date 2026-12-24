@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="GST Studio" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>GST Return Pocket Studio v6.5 APK Pro — Ansari & Associates</title>
+  <title>GST Return Pocket Studio v7.0 Pro — Ansari & Associates</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -162,7 +162,7 @@
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">GST Pocket Studio</h1>
-              <span id="appVersionBadge" class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v6.5 APK Pro</span>
+              <span id="appVersionBadge" class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v7.0 Pro</span>
               <span id="autoSaveBadge" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">🟢 Saved</span>
             </div>
             <p class="text-[11px] text-slate-300">Ansari &amp; Associates • GSTR-1/2B/3B Fixed Portal JSON</p>
@@ -326,6 +326,37 @@
         </div>
       </div>
 
+      <!-- ALL-CLIENTS MONTHLY FILING DASHBOARD + 1-TAP WHATSAPP REMINDERS -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-orange-100 text-orange-800">Practice Tracker</span>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">🚦 All-Clients Filing Dashboard &amp; WhatsApp Reminders</h3>
+            </div>
+            <p id="trackerPeriodSubtitle" class="text-[11px] text-slate-500 mt-0.5">Live GSTR-1 &amp; GSTR-3B status for all clients</p>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap text-[11px]">
+            <span id="trackerPillTotal" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">0 Clients</span>
+            <span id="trackerPillFiled" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">0 Filed</span>
+            <span id="trackerPillPending" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">0 Pending</span>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-tracker-filter="ALL" class="tracker-filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-[11px]">All</button>
+            <button type="button" data-tracker-filter="PENDING" class="tracker-filter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]">⏳ Pending</button>
+            <button type="button" data-tracker-filter="FILED" class="tracker-filter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]">✅ Filed</button>
+            <button type="button" data-tracker-filter="MONTHLY" class="tracker-filter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]">Monthly</button>
+            <button type="button" data-tracker-filter="QUARTERLY" class="tracker-filter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]">QRMP</button>
+          </div>
+          <span id="trackerDueCountdown" class="text-[11px] font-bold text-orange-700">Due: GSTR-1 (11th) • 3B (20th)</span>
+        </div>
+
+        <div id="allClientsTrackerList" class="space-y-2 max-h-96 overflow-y-auto pr-0.5"></div>
+      </div>
+
       <!-- GSTR-1 Complete Section Snapshot Pills -->
       <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-200/80">
         <div class="flex items-center justify-between mb-2">
@@ -397,6 +428,38 @@
         <a href="#sec-12hsn" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-semibold shrink-0">12. HSN (B2B &amp; B2C)</a>
         <a href="#sec-13docs" class="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-semibold shrink-0">13. Docs Issued (B2B+B2C)</a>
         <a href="#sec-14eco" class="px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 font-semibold shrink-0">14 &amp; 15. ECO / Sec 9(5)</a>
+      </div>
+
+      <!-- BULK SALES EXCEL / CSV IMPORT (B2B + B2C) -->
+      <div class="bg-gradient-to-r from-slate-900 via-slate-900 to-slate-800 text-white rounded-2xl p-4 shadow-sm border border-slate-700 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-orange-500/20 text-orange-300 border border-orange-400/30">1-Click Bulk Sales Import</span>
+            <h2 class="font-bold text-sm sm:text-base mt-1">📊 Import B2B &amp; B2C Sales from Excel / CSV</h2>
+            <p class="text-[11px] text-slate-300">Tally, Vyapar ya Excel sales sheet upload karein — B2B Invoices, B2C Summary, HSN aur Table 13 apne aap fill ho jayenge!</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnDownloadSalesTemplate" type="button" class="px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-amber-300 border border-amber-400/40 font-bold text-xs transition">
+              📥 Sales Excel Format (.xlsx)
+            </button>
+            <label for="inputBulkImportSales" class="px-3.5 py-2 rounded-xl brand-orange hover:opacity-95 text-white font-bold text-xs shadow cursor-pointer transition">
+              📤 Upload Sales Excel / CSV
+              <input id="inputBulkImportSales" type="file" accept=".xlsx,.xls,.csv" class="hidden" />
+            </label>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-3 text-[11px] text-slate-300">
+          <span class="font-semibold text-white">Import Mode:</span>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="salesImportMode" value="append" checked class="accent-orange-500" />
+            <span>Append to existing sales</span>
+          </label>
+          <label class="inline-flex items-center gap-1.5 cursor-pointer">
+            <input type="radio" name="salesImportMode" value="replace" class="accent-orange-500" />
+            <span>Replace this month's sales</span>
+          </label>
+        </div>
+        <p id="bulkSalesImportStatus" class="hidden text-[11px] font-semibold px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-200 border border-emerald-400/30"></p>
       </div>
 
       <!-- SECTION 4A: B2B Invoices -->
@@ -925,6 +988,21 @@
           </label>
         </div>
 
+        <!-- 1-CLICK OFFICIAL GST PORTAL GSTR-2B JSON IMPORT -->
+        <div class="bg-gradient-to-r from-emerald-950 to-slate-900 text-white rounded-2xl p-3.5 border border-emerald-700/60 flex flex-wrap items-center justify-between gap-2.5">
+          <div>
+            <div class="flex items-center gap-1.5">
+              <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-emerald-500 text-slate-950">Fastest • Zero Column Errors</span>
+              <span class="text-xs font-extrabold text-emerald-300">⚡ GSTR-2B JSON 1-Click Import</span>
+            </div>
+            <p class="text-[11px] text-slate-300 mt-0.5">GST Portal → GSTR-2B → Download JSON file yahan upload karein — B2B + CDNR saara ITC 1 second me auto-fill hoga!</p>
+          </div>
+          <label for="fileInput2BJson" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-extrabold text-xs shadow cursor-pointer shrink-0 transition">
+            📥 Upload GSTR-2B JSON (.json)
+            <input id="fileInput2BJson" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+
         <label for="fileInput2B" class="block border-2 border-dashed border-orange-300 bg-orange-50/50 hover:bg-orange-50 rounded-2xl p-5 text-center cursor-pointer transition">
           <div class="text-2xl">📂</div>
           <p class="text-xs sm:text-sm font-bold text-slate-800 mt-1">Tap here to Select Official GST Portal GSTR-2B Excel (.xlsx, .xls, .csv)</p>
@@ -1224,6 +1302,15 @@
             <p class="text-xs text-slate-300">Auto-clamps B2B/9B dates inside Return Period (<span id="jsonPeriodHint">102026</span>), uses strict GSTN `itms` &amp; `doc_issue` (B2B + B2C) format so Table 4A &amp; Table 13 populate cleanly on GST Portal!</p>
           </div>
           <span id="jsonValidationBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/40">✅ 0 Schema Errors</span>
+        </div>
+
+        <!-- PRE-UPLOAD GSTIN & RETURN PERIOD MATCH GUARD -->
+        <div id="jsonTargetMatchBanner" class="rounded-xl p-3 bg-white/10 border border-amber-400/40 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div>
+            <p class="text-[10px] uppercase tracking-wider text-amber-300 font-bold">📌 Portal Upload Target (Must Match gst.gov.in)</p>
+            <p class="font-mono font-bold text-white mt-0.5">GSTIN: <span id="valTargetGstin" class="text-emerald-300">—</span> &nbsp;|&nbsp; Period (fp): <span id="valTargetFp" class="text-amber-300">—</span> &nbsp;|&nbsp; Type: <span id="valTargetFreq" class="text-sky-300">—</span></p>
+          </div>
+          <span id="valQrmpGuardBadge" class="hidden text-[11px] font-bold px-2.5 py-1 rounded-lg bg-rose-500/25 text-rose-200 border border-rose-400/50"></span>
         </div>
 
         <div id="jsonValidatorChecklist" class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 bg-white/5 p-3 rounded-xl border border-white/10 text-[11px]"></div>
@@ -2209,7 +2296,7 @@
 
     function getDefaultGstRules() {
       return {
-        versionName: 'CBIC Rules FY 2026-27 (v6.5)',
+        versionName: 'CBIC Rules FY 2026-27 (v7.0)',
         taxSlabs: [0, 0.25, 3, 5, 12, 18, 28],
         interestRatePa: 18,
         lateFeeRegularPerDay: 50,
@@ -3796,6 +3883,7 @@
       setInputIfNotFocused('ruleVersionName', rules.versionName);
       setInputIfNotFocused('inputDriveWebhookUrl', rules.driveWebhookUrl || '');
 
+      if (typeof renderAllClientsTracker === 'function') renderAllClientsTracker();
       if (typeof renderClientsTab === 'function') renderClientsTab();
       if (typeof renderHistoryTab === 'function') renderHistoryTab();
       if (typeof renderBillingTab === 'function') renderBillingTab();
@@ -3826,36 +3914,82 @@
 
     function renderJsonValidationChecklist(client, record, effectiveHsn, autoDocs) {
       const fp = getPortalPeriodCode();
-      const ownGstin = (client.gstin || '').toUpperCase();
-      const hasSelfB2b = record.b2bSales.some(s => (s.gstin || '').toUpperCase() === ownGstin);
-      const b2bValid = record.b2bSales.every(s => GSTIN_REGEX.test(s.gstin || '') && String(s.invNo || '').length <= 16) && !hasSelfB2b;
+      const ownGstin = (client.gstin || '').trim().toUpperCase();
+      const isQuarterly = (client.freq === 'Quarterly' || client.freq === 'QRMP');
+      const quarterEndMonths = ['June', 'September', 'December', 'March'];
+      const qrmpPeriodMismatch = isQuarterly && !quarterEndMonths.includes(appState.activeMonth);
+
+      const tgEl = document.getElementById('valTargetGstin');
+      const tfEl = document.getElementById('valTargetFp');
+      const frEl = document.getElementById('valTargetFreq');
+      const qgEl = document.getElementById('valQrmpGuardBadge');
+      if (tgEl) tgEl.textContent = ownGstin || 'MISSING';
+      if (tfEl) tfEl.textContent = `${fp} (${appState.activeMonth} ${appState.activeFY})`;
+      if (frEl) frEl.textContent = isQuarterly ? 'Quarterly (QRMP)' : 'Monthly';
+      if (qgEl) {
+        if (qrmpPeriodMismatch) {
+          qgEl.textContent = `⚠️ QRMP Client: GST Portal GSTR-1 uses Quarter-End Month (Jun/Sep/Dec/Mar), not ${appState.activeMonth}!`;
+          qgEl.classList.remove('hidden');
+        } else {
+          qgEl.classList.add('hidden');
+        }
+      }
+
+      const hasSelfB2b = record.b2bSales.some(s => (s.gstin || '').trim().toUpperCase() === ownGstin);
+      const invalidBuyerGstin = record.b2bSales.filter(s => !GSTIN_REGEX.test((s.gstin || '').trim()));
+      const seenInv = new Set();
+      const dupInvs = [];
+      record.b2bSales.forEach(s => {
+        const inv = sanitizeSerial(s.invNo, '').toUpperCase();
+        if (inv && seenInv.has(inv)) dupInvs.push(inv);
+        if (inv) seenInv.add(inv);
+      });
+      const hasAnySupply = record.b2bSales.length > 0 || record.b2cSales.length > 0 || (record.cdnNotes || []).length > 0 || (record.ecoSupplies || []).length > 0;
+
+      const calc = computeGstSummary(record);
+      const hsnTotalTaxable = round2(effectiveHsn.reduce((acc, h) => acc + Math.abs(Number(h.taxable) || 0), 0));
+      const salesTotalTaxable = round2(calc.b2bTaxable + calc.b2cTaxable);
+      const hsnDiff = Math.abs(round2(hsnTotalTaxable - salesTotalTaxable));
+      const hsnMatches = !hasAnySupply || hsnDiff <= 2;
+
+      const b2bValid = invalidBuyerGstin.length === 0 && !hasSelfB2b && dupInvs.length === 0;
 
       const checks = [
         {
-          ok: GSTIN_REGEX.test(ownGstin),
-          text: `Taxpayer GSTIN (${ownGstin}) & Period (${fp}) Validated`
+          ok: GSTIN_REGEX.test(ownGstin) && ownGstin !== '27AAAAA0000A1Z5' && !qrmpPeriodMismatch,
+          text: qrmpPeriodMismatch
+            ? `QRMP Period Alert: Select Quarter-End Month (Jun/Sep/Dec/Mar) for GSTR-1`
+            : `Taxpayer GSTIN (${ownGstin}) & Return Period (${fp}) Validated`
+        },
+        {
+          ok: hasAnySupply,
+          text: hasAnySupply
+            ? `Outward Data Present: ${record.b2bSales.length} B2B + ${record.b2cSales.length} B2C + ${(record.cdnNotes || []).length} Notes`
+            : `No Sales Data in ${appState.activeMonth} ${appState.activeFY} — Add B2B/B2C sales before uploading!`
         },
         {
           ok: b2bValid,
           text: hasSelfB2b
-            ? `⚠️ B2B Error: Customer GSTIN cannot be same as Taxpayer GSTIN!`
-            : `4A B2B Invoices (${record.b2bSales.length}): Valid Date inside ${fp}, 15-Digit GSTIN & Strict GSTN Schema`
+            ? `B2B Error: Customer GSTIN cannot be same as Taxpayer GSTIN!`
+            : (dupInvs.length > 0
+              ? `Duplicate Invoice No found: ${dupInvs.slice(0, 3).join(', ')} (Portal rejects duplicates)`
+              : (invalidBuyerGstin.length > 0
+                ? `${invalidBuyerGstin.length} B2B invoice(s) have invalid 15-digit Buyer GSTIN`
+                : `4A B2B Invoices (${record.b2bSales.length}): Unique Inv No, Valid GSTIN & Date inside ${fp}`))
         },
         {
-          ok: true,
-          text: `9B Credit/Debit Notes (${record.cdnNotes.length}): Positive Values with 'C'/'D' Flag`
+          ok: hsnMatches,
+          text: hsnMatches
+            ? `12 HSN Summary (${effectiveHsn.length} Rows): Matches Sales Taxable (${fmtINR(hsnTotalTaxable)})`
+            : `HSN Mismatch: Table 12 (${fmtINR(hsnTotalTaxable)}) ≠ Sales (${fmtINR(salesTotalTaxable)}) — Click Auto-Sync HSN`
         },
         {
-          ok: true,
-          text: `12 HSN Bifurcation (${effectiveHsn.length} Rows): Split into 12A (hsn_b2b) & 12B (hsn_b2c)`
-        },
-        {
-          ok: autoDocs.length > 0,
+          ok: autoDocs.length > 0 || !hasAnySupply,
           text: `13 Documents Issued (${autoDocs.length} Series): Merged B2B + B2C under doc_num: 1`
         },
         {
-          ok: record.ecoSupplies.every(e => GSTIN_REGEX.test(e.gstin || '')),
-          text: `14 & 15 ECO / Sec 9(5) (${record.ecoSupplies.length} Entries): Validated etin/stin`
+          ok: (record.ecoSupplies || []).every(e => GSTIN_REGEX.test((e.gstin || '').trim())),
+          text: `14 & 15 ECO / Sec 9(5) (${(record.ecoSupplies || []).length} Entries): Validated etin/stin`
         }
       ];
 
@@ -3870,7 +4004,7 @@
       }
 
       document.getElementById('jsonValidatorChecklist').innerHTML = checks.map(c => `
-        <div class="flex items-center gap-1.5 ${c.ok ? 'text-emerald-300' : 'text-amber-300'}">
+        <div class="flex items-start gap-1.5 ${c.ok ? 'text-emerald-300' : 'text-amber-300 font-semibold'}">
           <span>${c.ok ? '✓' : '⚠️'}</span>
           <span>${c.text}</span>
         </div>
@@ -7078,6 +7212,486 @@
           showToast(msg);
         } catch (err) {
           showToast('Excel file read karne me error aaya — valid .xlsx ya .csv upload karein.');
+        }
+      };
+      reader.readAsArrayBuffer(file);
+      e.target.value = '';
+    });
+
+    // =========================================================================
+    // V7.0 UPGRADE 1: ALL-CLIENTS FILING DASHBOARD + 1-TAP WHATSAPP REMINDERS
+    // =========================================================================
+    let activeTrackerFilter = 'ALL';
+
+    function getClientPeriodRecord(clientId, month, fy) {
+      const key = `${clientId}_${month}_${fy}`;
+      return appState.returnsData[key] || null;
+    }
+
+    function ensureClientPeriodRecord(clientId, month, fy) {
+      const key = `${clientId}_${month}_${fy}`;
+      if (!appState.returnsData[key]) {
+        appState.returnsData[key] = {
+          status: 'Pending',
+          gstr1Filed: false,
+          gstr3bFiled: false,
+          rule88ACgstShare: 50,
+          delayDays: 0,
+          cancelledInvoicesCount: 0,
+          openingItc: { igst: 0, cgst: 0, sgst: 0 },
+          reversalItc: { igst: 0, cgst: 0, sgst: 0 },
+          cashLedger: { igst: 0, cgst: 0, sgst: 0 },
+          b2bSales: [], b2cSales: [], cdnNotes: [], hsnSummary: [], customDocs: [], ecoSupplies: [], gstr2bPurchases: []
+        };
+      }
+      const r = appState.returnsData[key];
+      if (typeof r.gstr1Filed === 'undefined') r.gstr1Filed = (r.status === 'Filed');
+      if (typeof r.gstr3bFiled === 'undefined') r.gstr3bFiled = (r.status === 'Filed');
+      return r;
+    }
+
+    function openWhatsAppReminder(client, kind) {
+      const fp = appState.firmProfile || { firmName: 'ANSARI AND ASSOCIATES', phone: '8793525470' };
+      const periodLabel = `${appState.activeMonth} ${appState.activeFY}`;
+      const isQ = (client.freq === 'Quarterly' || client.freq === 'QRMP');
+      const rec = getClientPeriodRecord(client.id, appState.activeMonth, appState.activeFY);
+      const calc = rec ? computeGstSummary(rec) : { outTotalTax: 0, curItcTotal: 0, netChallanTotal: 0 };
+      const greet = client.proprietor ? `${client.proprietor} (${client.name})` : client.name;
+      let msg = '';
+
+      if (kind === 'data') {
+        const dueDay = isQ ? '13th' : `${(appState.gstRules && appState.gstRules.dueDateGstr1) || 11}th`;
+        msg = [
+          `Assalamu Alaikum / Namaste *${greet}*,`,
+          ``,
+          `Reminder: *${periodLabel}* ka GST data (Sales bills, Purchase bills & Bank/Credit note details) kripya jaldi bhej dijiye.`,
+          `📌 GSTR-1 Due Date: *${dueDay}*`,
+          `🆔 GSTIN: ${client.gstin}`,
+          ``,
+          `— *${fp.firmName}* (Mob: ${fp.phone})`
+        ].join('\n');
+      } else if (kind === 'fee') {
+        const feeAmt = fmtINR(client.defaultFee || 1000);
+        msg = [
+          `Assalamu Alaikum / Namaste *${greet}*,`,
+          ``,
+          `Gentle Reminder: *${periodLabel}* ki GST Consultancy & Return Filing Fee *${feeAmt}* pending hai.`,
+          `💳 GPay / PhonePe: *8793525470*`,
+          `Payment ke baad screenshot bhej dijiye. Shukriya!`,
+          ``,
+          `— *${fp.firmName}*`
+        ].join('\n');
+      } else {
+        msg = [
+          `Assalamu Alaikum / Namaste *${greet}*,`,
+          ``,
+          `✅ Aapka *${periodLabel}* ka GST Return successfully file ho gaya hai!`,
+          `🆔 GSTIN: ${client.gstin}`,
+          `• Output Tax (GSTR-1): *${fmtINR(calc.outTotalTax)}*`,
+          `• 2B Eligible ITC: *${fmtINR(calc.curItcTotal)}*`,
+          `• Net Cash Challan: *${fmtINR(calc.netChallanTotal)}*`,
+          ``,
+          `— *${fp.firmName}* (Mob: ${fp.phone})`
+        ].join('\n');
+      }
+
+      const cleanPhone = String(client.phone || '').replace(/\D/g, '').slice(-10);
+      const url = cleanPhone.length === 10
+        ? `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function renderAllClientsTracker() {
+      const container = document.getElementById('allClientsTrackerList');
+      if (!container) return;
+      const rules = appState.gstRules || getDefaultGstRules();
+      const month = appState.activeMonth;
+      const fy = appState.activeFY;
+
+      const subEl = document.getElementById('trackerPeriodSubtitle');
+      if (subEl) subEl.textContent = `Live GSTR-1 & GSTR-3B status for ${month} ${fy} — Tap G1/3B pill to mark Filed`;
+      const dueEl = document.getElementById('trackerDueCountdown');
+      if (dueEl) dueEl.textContent = `Due: GSTR-1 (${rules.dueDateGstr1 || 11}th / QRMP 13th) • 3B (${rules.dueDateGstr3b || 20}th)`;
+
+      let filedCount = 0;
+      let pendingCount = 0;
+      const rows = appState.clients.map(c => {
+        const rec = getClientPeriodRecord(c.id, month, fy);
+        const g1Done = rec ? (typeof rec.gstr1Filed === 'boolean' ? rec.gstr1Filed : rec.status === 'Filed') : false;
+        const g3bDone = rec ? (typeof rec.gstr3bFiled === 'boolean' ? rec.gstr3bFiled : rec.status === 'Filed') : false;
+        const isFiled = g1Done && g3bDone;
+        if (isFiled) filedCount++; else pendingCount++;
+        const calc = rec ? computeGstSummary(rec) : { outTotalTax: 0, curItcTotal: 0, netChallanTotal: 0 };
+        const isQ = (c.freq === 'Quarterly' || c.freq === 'QRMP');
+        return { client: c, g1Done, g3bDone, isFiled, calc, isQ };
+      });
+
+      const pTot = document.getElementById('trackerPillTotal');
+      const pFil = document.getElementById('trackerPillFiled');
+      const pPen = document.getElementById('trackerPillPending');
+      if (pTot) pTot.textContent = `${rows.length} Clients`;
+      if (pFil) pFil.textContent = `${filedCount} Filed`;
+      if (pPen) pPen.textContent = `${pendingCount} Pending`;
+
+      const filtered = rows.filter(r => {
+        if (activeTrackerFilter === 'PENDING') return !r.isFiled;
+        if (activeTrackerFilter === 'FILED') return r.isFiled;
+        if (activeTrackerFilter === 'MONTHLY') return !r.isQ;
+        if (activeTrackerFilter === 'QUARTERLY') return r.isQ;
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = `<div class="py-5 text-center text-xs text-slate-400">No clients match this filter for ${month} ${fy}.</div>`;
+        return;
+      }
+
+      container.innerHTML = filtered.map(({ client: c, g1Done, g3bDone, isFiled, calc, isQ }) => {
+        const isActive = c.id === appState.activeClientId;
+        return `
+          <div class="p-3 rounded-xl border ${isActive ? 'border-orange-400 bg-orange-50/40' : (isFiled ? 'border-emerald-200 bg-emerald-50/30' : 'border-slate-200 bg-white')} flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-slate-900 truncate">${c.name}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${isQ ? 'bg-indigo-100 text-indigo-800' : 'bg-blue-100 text-blue-800'}">${isQ ? 'QRMP' : 'Monthly'}</span>
+                ${isActive ? '<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-orange-500 text-white">Active</span>' : ''}
+              </div>
+              <p class="text-[10px] font-mono text-slate-500 mt-0.5">${c.gstin} • Tax: <strong class="text-slate-800">${fmtINR(calc.outTotalTax)}</strong> • 2B ITC: <strong class="text-emerald-700">${fmtINR(calc.curItcTotal)}</strong> • Cash: <strong class="text-rose-700">${fmtINR(calc.netChallanTotal)}</strong></p>
+            </div>
+            <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+              <button type="button" data-trk-g1="${c.id}" class="px-2 py-1 rounded-lg font-bold text-[10px] border transition ${g1Done ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-amber-50 text-amber-800 border-amber-300'}">${g1Done ? '✓ G1' : '⏳ G1'}</button>
+              <button type="button" data-trk-g3b="${c.id}" class="px-2 py-1 rounded-lg font-bold text-[10px] border transition ${g3bDone ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-amber-50 text-amber-800 border-amber-300'}">${g3bDone ? '✓ 3B' : '⏳ 3B'}</button>
+              <button type="button" data-trk-wa-data="${c.id}" title="WhatsApp Data Reminder" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px]">📩 Data</button>
+              <button type="button" data-trk-wa-fee="${c.id}" title="WhatsApp Fee Reminder" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[10px]">💰 Fee</button>
+              <button type="button" data-trk-wa-filed="${c.id}" title="WhatsApp Filed Confirmation" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-[10px]">✅ Filed</button>
+              <button type="button" data-trk-open="${c.id}" class="px-2 py-1 rounded-lg bg-slate-900 text-white font-bold text-[10px]">Open</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    document.addEventListener('click', e => {
+      const filt = e.target.getAttribute('data-tracker-filter');
+      if (filt) {
+        activeTrackerFilter = filt;
+        document.querySelectorAll('.tracker-filter-btn').forEach(b => {
+          if (b.getAttribute('data-tracker-filter') === filt) {
+            b.className = 'tracker-filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-[11px]';
+          } else {
+            b.className = 'tracker-filter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]';
+          }
+        });
+        renderAllClientsTracker();
+        return;
+      }
+
+      const g1Cid = e.target.getAttribute('data-trk-g1');
+      if (g1Cid) {
+        const rec = ensureClientPeriodRecord(g1Cid, appState.activeMonth, appState.activeFY);
+        rec.gstr1Filed = !rec.gstr1Filed;
+        rec.status = (rec.gstr1Filed && rec.gstr3bFiled) ? 'Filed' : 'Pending';
+        saveState(); renderAll();
+        showToast(rec.gstr1Filed ? '✓ GSTR-1 marked Filed!' : 'GSTR-1 marked Pending');
+        return;
+      }
+
+      const g3bCid = e.target.getAttribute('data-trk-g3b');
+      if (g3bCid) {
+        const rec = ensureClientPeriodRecord(g3bCid, appState.activeMonth, appState.activeFY);
+        rec.gstr3bFiled = !rec.gstr3bFiled;
+        rec.status = (rec.gstr1Filed && rec.gstr3bFiled) ? 'Filed' : 'Pending';
+        saveState(); renderAll();
+        showToast(rec.gstr3bFiled ? '✓ GSTR-3B marked Filed!' : 'GSTR-3B marked Pending');
+        return;
+      }
+
+      const waDataCid = e.target.getAttribute('data-trk-wa-data');
+      if (waDataCid) {
+        const c = appState.clients.find(x => x.id === waDataCid);
+        if (c) openWhatsAppReminder(c, 'data');
+        return;
+      }
+
+      const waFeeCid = e.target.getAttribute('data-trk-wa-fee');
+      if (waFeeCid) {
+        const c = appState.clients.find(x => x.id === waFeeCid);
+        if (c) openWhatsAppReminder(c, 'fee');
+        return;
+      }
+
+      const waFiledCid = e.target.getAttribute('data-trk-wa-filed');
+      if (waFiledCid) {
+        const c = appState.clients.find(x => x.id === waFiledCid);
+        if (c) openWhatsAppReminder(c, 'filed');
+        return;
+      }
+
+      const openCid = e.target.getAttribute('data-trk-open');
+      if (openCid) {
+        appState.activeClientId = openCid;
+        _lastRenderedHsnClientId = null;
+        saveState(); renderAll();
+        showToast('Switched to selected client!');
+      }
+    });
+
+    // =========================================================================
+    // V7.0 UPGRADE 2: GSTR-2B JSON 1-CLICK IMPORT (OFFICIAL GSTN SCHEMA)
+    // =========================================================================
+    document.getElementById('fileInput2BJson').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          const parsed = JSON.parse(evt.target.result);
+          const root = (parsed && parsed.data && parsed.data.docdata)
+            ? parsed.data.docdata
+            : ((parsed && parsed.docdata) ? parsed.docdata : parsed);
+
+          const b2bList = Array.isArray(root && root.b2b) ? root.b2b : [];
+          const cdnrList = Array.isArray(root && root.cdnr) ? root.cdnr : [];
+
+          const imported = [];
+          const extractTaxTotals = (docObj) => {
+            let tx = round2(docObj.txval || 0);
+            let ig = round2(docObj.igst || 0);
+            let cg = round2(docObj.cgst || 0);
+            let sg = round2(docObj.sgst || 0);
+            let cs = round2(docObj.cess || 0);
+            let rt = Number(docObj.rt || 0);
+            if (Array.isArray(docObj.items) && docObj.items.length > 0 && tx === 0 && ig === 0 && cg === 0 && sg === 0) {
+              docObj.items.forEach(it => {
+                tx = round2(tx + (Number(it.txval) || 0));
+                ig = round2(ig + (Number(it.igst) || 0));
+                cg = round2(cg + (Number(it.cgst) || 0));
+                sg = round2(sg + (Number(it.sgst) || 0));
+                cs = round2(cs + (Number(it.cess) || 0));
+                if (!rt && it.rt) rt = Number(it.rt);
+              });
+            }
+            if (!rt && tx > 0) rt = Math.round(((ig + cg + sg) / tx) * 100);
+            return { tx, ig, cg, sg, cs, rt };
+          };
+
+          b2bList.forEach((sup, sIdx) => {
+            const gstin = String(sup.ctin || '').trim().toUpperCase();
+            const supplier = String(sup.trdnm || sup.supnm || '2B Supplier').trim();
+            (sup.inv || []).forEach((inv, iIdx) => {
+              const { tx, ig, cg, sg, cs, rt } = extractTaxTotals(inv);
+              if (tx === 0 && ig === 0 && cg === 0 && sg === 0) return;
+              const itcAvl = String(inv.itcavl || 'Y').trim().toUpperCase();
+              imported.push({
+                id: `j2b_b_${Date.now()}_${sIdx}_${iIdx}`,
+                supplier,
+                gstin,
+                invNo: String(inv.inum || `INV-${iIdx + 1}`).trim(),
+                invDate: String(inv.dt || '').trim(),
+                invType: String(inv.typ || 'Regular').trim(),
+                pos: String(inv.pos || '27').trim(),
+                rcm: String(inv.rev || 'N').trim().toUpperCase().startsWith('Y') ? 'Y' : 'N',
+                taxable: tx,
+                rate: rt,
+                supplyType: ig > 0 ? 'INTER' : 'INTRA',
+                igst: ig, cgst: cg, sgst: sg, cess: cs,
+                gstr1Period: String(sup.supprd || '').trim(),
+                eligible: itcAvl !== 'N',
+                reason: String(inv.rsn || '').trim()
+              });
+            });
+          });
+
+          cdnrList.forEach((sup, sIdx) => {
+            const gstin = String(sup.ctin || '').trim().toUpperCase();
+            const supplier = String(sup.trdnm || sup.supnm || '2B Supplier').trim();
+            (sup.nt || []).forEach((nt, nIdx) => {
+              const { tx, ig, cg, sg, cs, rt } = extractTaxTotals(nt);
+              if (tx === 0 && ig === 0 && cg === 0 && sg === 0) return;
+              const isCredit = String(nt.typ || 'C').trim().toUpperCase().startsWith('C');
+              const sign = isCredit ? -1 : 1;
+              const itcAvl = String(nt.itcavl || 'Y').trim().toUpperCase();
+              imported.push({
+                id: `j2b_c_${Date.now()}_${sIdx}_${nIdx}`,
+                supplier,
+                gstin,
+                invNo: String(nt.ntnum || `NT-${nIdx + 1}`).trim(),
+                invDate: String(nt.dt || '').trim(),
+                invType: isCredit ? 'Credit Note' : 'Debit Note',
+                pos: String(nt.pos || '27').trim(),
+                rcm: String(nt.rev || 'N').trim().toUpperCase().startsWith('Y') ? 'Y' : 'N',
+                taxable: round2(tx * sign),
+                rate: rt,
+                supplyType: Math.abs(ig) > 0 ? 'INTER' : 'INTRA',
+                igst: round2(ig * sign),
+                cgst: round2(cg * sign),
+                sgst: round2(sg * sign),
+                cess: round2(cs * sign),
+                gstr1Period: String(sup.supprd || '').trim(),
+                eligible: itcAvl !== 'N',
+                reason: String(nt.rsn || '').trim()
+              });
+            });
+          });
+
+          const banner = document.getElementById('uploadStatusBanner');
+          banner.classList.remove('hidden');
+
+          if (imported.length === 0) {
+            banner.className = 'rounded-xl p-3 text-xs font-semibold bg-amber-50 text-amber-800 border border-amber-200';
+            banner.textContent = `No B2B or CDNR invoices found inside "${file.name}". Please upload the official GSTR-2B JSON downloaded from gst.gov.in.`;
+            return;
+          }
+
+          const rec = getActiveReturnRecord();
+          const modeEl = document.querySelector('input[name="uploadMode2B"]:checked');
+          const isReplace = !modeEl || modeEl.value === 'replace';
+          rec.gstr2bPurchases = isReplace ? imported : rec.gstr2bPurchases.concat(imported);
+
+          const totTx = round2(imported.reduce((s, i) => s + i.taxable, 0));
+          const totIg = round2(imported.reduce((s, i) => s + i.igst, 0));
+          const totCg = round2(imported.reduce((s, i) => s + i.cgst, 0));
+          const totSg = round2(imported.reduce((s, i) => s + i.sgst, 0));
+
+          banner.className = 'rounded-xl p-3 text-xs font-semibold bg-emerald-50 text-emerald-900 border border-emerald-200';
+          banner.innerHTML = `⚡ GSTR-2B JSON Imported! <strong>${imported.length} invoice(s)/notes</strong> loaded from "${file.name}".<br/>
+            <span class="font-mono text-[11px]">Taxable: ${fmtINR(totTx, true)} | IGST: ${fmtINR(totIg, true)} | CGST: ${fmtINR(totCg, true)} | SGST: ${fmtINR(totSg, true)}</span>`;
+
+          saveState();
+          renderAll();
+          showToast(`⚡ Imported ${imported.length} GSTR-2B JSON records!`);
+        } catch (err) {
+          showToast('Invalid GSTR-2B JSON file — please upload official GST Portal GSTR-2B .json!');
+        }
+      };
+      reader.readAsText(file);
+      e.target.value = '';
+    });
+
+    // =========================================================================
+    // V7.0 UPGRADE 3A: EXCEL / CSV BULK SALES IMPORT (B2B + B2C)
+    // =========================================================================
+    document.getElementById('btnDownloadSalesTemplate').addEventListener('click', () => {
+      if (typeof XLSX === 'undefined') { showToast('Excel library not loaded.'); return; }
+      const client = getActiveClient();
+      const defHsn = getDefaultHsnForClient(client);
+      const defDate = formatPortalDate('', getPortalPeriodCode());
+      const wb = XLSX.utils.book_new();
+
+      const b2bRows = [
+        ['Customer Name', 'Customer GSTIN', 'Invoice No', 'Invoice Date', 'HSN', 'Taxable Value', 'GST Rate', 'Supply Type'],
+        ['Sample Registered Buyer', '27ABCDE1234F1Z5', 'INV/26-27/001', defDate, defHsn, 50000, 18, 'INTRA']
+      ];
+      const wsB2b = XLSX.utils.aoa_to_sheet(b2bRows);
+      wsB2b['!cols'] = [{ wch: 26 }, { wch: 18 }, { wch: 16 }, { wch: 14 }, { wch: 10 }, { wch: 14 }, { wch: 10 }, { wch: 12 }];
+      XLSX.utils.book_append_sheet(wb, wsB2b, 'B2B_Sales');
+
+      const b2cRows = [
+        ['Description', 'HSN', 'Taxable Value', 'GST Rate', 'Bill From', 'Bill To', 'Bill Count'],
+        ['Counter Retail Sales', defHsn, 40000, 18, 'RET/001', 'RET/025', 25]
+      ];
+      const wsB2c = XLSX.utils.aoa_to_sheet(b2cRows);
+      wsB2c['!cols'] = [{ wch: 26 }, { wch: 10 }, { wch: 14 }, { wch: 10 }, { wch: 12 }, { wch: 12 }, { wch: 12 }];
+      XLSX.utils.book_append_sheet(wb, wsB2c, 'B2C_Sales');
+
+      universalDownloadExcel(wb, `GST_Sales_Bulk_Import_Format.xlsx`, 'Sales Bulk Import Format');
+    });
+
+    document.getElementById('inputBulkImportSales').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const stEl = document.getElementById('bulkSalesImportStatus');
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        try {
+          if (typeof XLSX === 'undefined') { showToast('Excel library not loaded.'); return; }
+          const wb = XLSX.read(new Uint8Array(evt.target.result), { type: 'array' });
+          const client = getActiveClient();
+          const clientPos = (client.gstin || '27').slice(0, 2);
+          const defHsn = getDefaultHsnForClient(client);
+          const fp = getPortalPeriodCode();
+
+          const pick = (row, keys) => {
+            for (const k of Object.keys(row)) {
+              const lk = k.trim().toLowerCase();
+              if (keys.some(p => lk.includes(p))) {
+                const v = String(row[k] ?? '').trim();
+                if (v !== '') return v;
+              }
+            }
+            return '';
+          };
+
+          const newB2b = [];
+          const newB2c = [];
+
+          wb.SheetNames.forEach((sName, sIdx) => {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[sName], { defval: '' });
+            const isB2cSheet = sName.toLowerCase().includes('b2c');
+            rows.forEach((row, rIdx) => {
+              const gstin = pick(row, ['gstin', 'gst no', 'gst number']).toUpperCase().replace(/\s+/g, '');
+              const taxable = round2(parseStrictNumber(pick(row, ['taxable', 'assessable', 'basic value', 'amount'])));
+              if (taxable <= 0) return;
+              const rate = parseFloat(pick(row, ['gst rate', 'rate', 'gst %', 'tax %']).replace(/[^0-9.]/g, '')) || 0;
+              const hsn = pick(row, ['hsn', 'sac']).replace(/[^0-9]/g, '').slice(0, 8) || defHsn;
+
+              if (!isB2cSheet && GSTIN_REGEX.test(gstin)) {
+                const party = pick(row, ['customer', 'party', 'buyer', 'receiver', 'name']) || 'B2B Customer';
+                const invNo = pick(row, ['invoice no', 'inv no', 'bill no', 'voucher no', 'doc no']) || `INV-${rIdx + 1}`;
+                const rawDt = pick(row, ['invoice date', 'inv date', 'bill date', 'date']);
+                const invDate = formatPortalDate(rawDt, fp);
+                const rawType = pick(row, ['supply type', 'type']).toUpperCase();
+                const supplyType = rawType.includes('INTER') ? 'INTER' : (rawType.includes('INTRA') ? 'INTRA' : (gstin.slice(0, 2) !== clientPos ? 'INTER' : 'INTRA'));
+                const totalTax = round2((taxable * rate) / 100);
+                const igst = supplyType === 'INTER' ? totalTax : 0;
+                const cgst = supplyType === 'INTRA' ? round2(totalTax / 2) : 0;
+                const sgst = supplyType === 'INTRA' ? round2(totalTax - cgst) : 0;
+                newB2b.push({
+                  id: `sb2b_${Date.now()}_${sIdx}_${rIdx}`,
+                  party, gstin, invNo, invDate, hsn,
+                  taxable, rate, supplyType, igst, cgst, sgst
+                });
+              } else {
+                const desc = pick(row, ['description', 'particular', 'item', 'remark', 'customer', 'name']) || `Counter Sales (${rate}%)`;
+                const fromInv = pick(row, ['bill from', 'from inv', 'from']);
+                const toInv = pick(row, ['bill to', 'to inv', 'to']);
+                const invCount = parseInt(pick(row, ['bill count', 'count', 'qty']), 10) || 0;
+                const totalTax = round2((taxable * rate) / 100);
+                const cgst = round2(totalTax / 2);
+                const sgst = round2(totalTax - cgst);
+                newB2c.push({
+                  id: `sb2c_${Date.now()}_${sIdx}_${rIdx}`,
+                  desc, hsn, fromInv, toInv, invCount,
+                  taxable, rate, igst: 0, cgst, sgst
+                });
+              }
+            });
+          });
+
+          if (newB2b.length === 0 && newB2c.length === 0) {
+            showToast('Koi valid sales row nahi mili — Taxable Value column check karein!');
+            return;
+          }
+
+          const rec = getActiveReturnRecord();
+          const modeEl = document.querySelector('input[name="salesImportMode"]:checked');
+          const isReplace = modeEl && modeEl.value === 'replace';
+          if (isReplace) {
+            rec.b2bSales = newB2b;
+            rec.b2cSales = newB2c;
+          } else {
+            rec.b2bSales = rec.b2bSales.concat(newB2b);
+            rec.b2cSales = rec.b2cSales.concat(newB2c);
+          }
+
+          saveState();
+          renderAll();
+          const msg = `✓ Sales Imported! ${newB2b.length} B2B Invoices & ${newB2c.length} B2C entries added for ${appState.activeMonth} ${appState.activeFY}.`;
+          if (stEl) { stEl.textContent = msg; stEl.classList.remove('hidden'); }
+          showToast(msg);
+        } catch (err) {
+          showToast('Sales Excel/CSV read karne me error aaya — format check karein.');
         }
       };
       reader.readAsArrayBuffer(file);
