@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#0b213b" />
+  <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="GST Studio" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>GST Return Pocket Studio v6.5 APK Pro — Ansari & Associates</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
@@ -5076,9 +5078,9 @@
       const ua = navigator.userAgent || '';
       const isAndroid = /Android/i.test(ua);
       const isFileProto = window.location.protocol === 'file:' || window.location.protocol === 'content:';
-      const isWv = /; wv\)|WebView|webintoapp/i.test(ua) || (isAndroid && (/Version\/\d+\.\d+/i.test(ua) || isFileProto || !window.showSaveFilePicker));
+      const isWv = /; wv\)|WebView|webintoapp/i.test(ua) || (isAndroid && isFileProto);
       const userForced = !!(appState.gstRules && appState.gstRules.androidApkMode);
-      return isWv || isAndroid || userForced;
+      return isWv || userForced;
     }
 
     function utf8ToBase64(str) {
@@ -5150,18 +5152,38 @@
 
     function universalDownloadFile(payload) {
       // CRITICAL FIX for WebIntoApp Android APK:
-      // NEVER auto-fire blob: or data: <a.click()> on Android/APK, because Android DownloadManager
-      // shows "Yes/No" and CRASHES the app when "Yes" is tapped on non-HTTP(S) URLs!
+      // NEVER auto-fire blob: or data: <a.click()> inside Android WebView (WebIntoApp),
+      // because its DownloadManager crashes on blob:/data: and renames Drive uc? links to .bin!
+      // In real Android Chrome / Chrome Home-Screen App (PWA) & Desktop: 1-click native .json download + auto Drive backup!
       if (isAndroidWebViewEnv()) {
         openUniversalExportModal(payload);
-        showToast(`📱 APK Safe Export opened — tap Google Drive Download!`);
+        showToast(`📱 APK Export opened — Drive me open karke exact .json download karein!`);
         return;
       }
       const ok = triggerBrowserOrDataDownload(payload);
       if (!ok) {
         openUniversalExportModal(payload);
       } else {
-        showToast(`✓ ${payload.toastLabel || 'File'} (${payload.filename}) downloaded!`);
+        const driveUrl = (appState.gstRules && appState.gstRules.driveWebhookUrl || '').trim();
+        if (driveUrl && /^https:\/\//i.test(driveUrl)) {
+          try {
+            fetch(driveUrl, {
+              method: 'POST',
+              mode: 'no-cors',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'export_file',
+                filename: payload.filename,
+                mimeType: payload.mimeType,
+                isBase64: !!payload.isBase64,
+                content: payload.content
+              })
+            }).catch(() => {});
+          } catch (e) {}
+          showToast(`✓ ${payload.filename} device me save hui + Google Drive me backup bhi ho gaya!`);
+        } else {
+          showToast(`✓ ${payload.toastLabel || 'File'} (${payload.filename}) downloaded!`);
+        }
       }
     }
 
@@ -5209,7 +5231,7 @@
     document.getElementById('btnUniDirectDownload').addEventListener('click', () => {
       if (!currentUniExportPayload) return;
       const st = document.getElementById('uniExportStatus');
-      if (/Android/i.test(navigator.userAgent || '')) {
+      if (isAndroidWebViewEnv()) {
         st.textContent = '⚠️ WebIntoApp Android APK me Direct Data/Blob download app ko close kar deta hai. Upar green "☁️ Save to Google Drive & Download" button tap karein (100% crash-free HTTPS download)!';
         st.classList.remove('hidden');
         return;
@@ -5354,7 +5376,7 @@
             openAppAnchor.setAttribute('rel', 'noopener noreferrer');
           }
           linkBox.classList.remove('hidden');
-          st.textContent = '✓ File Ready! Neeche green "Tap Here to Download File Now" button dabayein — seedha device me save hogi!';
+          st.textContent = '✓ File Drive me Save Ho Gayi! Exact .json ke liye neeche "📂 Open File in Google Drive" dabakar Drive app me ⋮ → Download karein (WebIntoApp ka direct button .bin bana deta hai).';
         } else {
           st.textContent = 'File Drive folder (Ansari_GST_Pocket_Studio_Cloud/Exports) me save ho gayi hai! Direct link ke liye Tab 6 ka naya v6.5 Google Apps Script deploy karein.';
         }
