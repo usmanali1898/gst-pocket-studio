@@ -2146,18 +2146,15 @@
 
         <div id="uniDriveLinkBox" class="hidden p-2.5 rounded-xl bg-emerald-50 border border-emerald-300 text-center space-y-2">
           <p class="text-[11px] font-bold text-emerald-900">✓ File Google Drive par save ho gayi hai!</p>
-          <a id="uniDriveDirectAnchor" href="#" class="inline-block w-full py-2.5 px-3 rounded-lg bg-emerald-700 text-white font-bold text-xs shadow">
-            🌐 Download Exact .json in Chrome (No .bin!)
+          <a id="uniDriveDirectAnchor" href="#" target="_blank" rel="noopener noreferrer" class="inline-block w-full py-2.5 px-3 rounded-lg bg-emerald-700 text-white font-bold text-xs shadow">
+            ⬇️ Tap Here to Download File Now
           </a>
-          <a id="uniDriveOpenAppAnchor" href="#" class="inline-block w-full py-2 px-3 rounded-lg bg-white border border-emerald-500 text-emerald-800 font-bold text-xs">
-            📂 Open in Google Drive App
+          <a id="uniDriveOpenAppAnchor" href="#" target="_blank" rel="noopener noreferrer" class="inline-block w-full py-2 px-3 rounded-lg bg-white border border-emerald-500 text-emerald-800 font-bold text-xs">
+            📂 Open File in Google Drive
           </a>
           <button id="btnCopyDriveDownloadLink" type="button" class="w-full py-1.5 px-3 rounded-lg bg-emerald-100 hover:bg-emerald-200 text-emerald-900 font-bold text-[11px] border border-emerald-300 transition">
-            📋 Copy Link (Agar Chrome me manually kholna ho)
+            📋 Copy Direct Download Link
           </button>
-          <p class="text-[10px] text-emerald-800 leading-snug">
-            <strong>Why Chrome / Drive App?</strong> WebIntoApp ka built-in downloader <code>.json</code> ko <code>.bin</code> bana deta hai; upar wale Chrome ya Drive App button se <strong>100% exact .json</strong> save hoga!
-          </p>
         </div>
 
         <button id="btnUniNativeShare" type="button" class="w-full py-2.5 px-3.5 rounded-xl brand-orange text-white font-bold text-xs shadow flex items-center justify-center gap-2 transition">
@@ -5340,39 +5337,24 @@
           const idMatch = rawDl.match(/[?&]id=([^&]+)/) || (data.viewUrl || '').match(/\/d\/([^/]+)/);
           const fileId = idMatch ? idMatch[1] : '';
           const fname = currentUniExportPayload.filename || 'GST_Return.json';
-          const directHttpsUrl = fileId
-            ? `https://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&authuser=0&confirm=t`
-            : rawDl;
-          const driveViewHttpsUrl = data.viewUrl || (fileId ? `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view` : rawDl);
-          const isAndroidDevice = /Android/i.test(navigator.userAgent || '');
-
-          const chromeIntentUrl = (isAndroidDevice && fileId)
-            ? `intent://drive.usercontent.google.com/download?id=${encodeURIComponent(fileId)}&export=download&authuser=0&confirm=t#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url=${encodeURIComponent(directHttpsUrl)};end`
-            : directHttpsUrl;
-          const driveAppIntentUrl = (isAndroidDevice && fileId)
-            ? `intent://drive.google.com/file/d/${encodeURIComponent(fileId)}/view#Intent;scheme=https;package=com.google.android.apps.docs;S.browser_fallback_url=${encodeURIComponent(driveViewHttpsUrl)};end`
-            : driveViewHttpsUrl;
+          const directHttpsUrl = rawDl || (fileId
+            ? `https://drive.google.com/uc?export=download&id=${encodeURIComponent(fileId)}`
+            : '');
+          const driveViewHttpsUrl = data.viewUrl || (fileId ? `https://drive.google.com/file/d/${encodeURIComponent(fileId)}/view` : directHttpsUrl);
 
           window._lastDriveHttpsDownloadUrl = directHttpsUrl;
-          anchor.href = chromeIntentUrl;
-          if (!isAndroidDevice) {
-            anchor.setAttribute('target', '_blank');
-            anchor.setAttribute('rel', 'noopener noreferrer');
-          } else {
-            anchor.removeAttribute('target');
-          }
+          anchor.href = directHttpsUrl;
+          anchor.setAttribute('download', fname);
+          anchor.setAttribute('target', '_blank');
+          anchor.setAttribute('rel', 'noopener noreferrer');
           const openAppAnchor = document.getElementById('uniDriveOpenAppAnchor');
           if (openAppAnchor) {
-            openAppAnchor.href = driveAppIntentUrl;
-            if (!isAndroidDevice) {
-              openAppAnchor.setAttribute('target', '_blank');
-              openAppAnchor.setAttribute('rel', 'noopener noreferrer');
-            } else {
-              openAppAnchor.removeAttribute('target');
-            }
+            openAppAnchor.href = driveViewHttpsUrl;
+            openAppAnchor.setAttribute('target', '_blank');
+            openAppAnchor.setAttribute('rel', 'noopener noreferrer');
           }
           linkBox.classList.remove('hidden');
-          st.textContent = '✓ File Ready! Green "Download Exact .json in Chrome" button tap karein — Chrome seedha asli .json file download karega (No .bin)!';
+          st.textContent = '✓ File Ready! Neeche green "Tap Here to Download File Now" button dabayein — seedha device me save hogi!';
         } else {
           st.textContent = 'File Drive folder (Ansari_GST_Pocket_Studio_Cloud/Exports) me save ho gayi hai! Direct link ke liye Tab 6 ka naya v6.5 Google Apps Script deploy karein.';
         }
