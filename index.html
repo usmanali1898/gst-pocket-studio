@@ -2601,9 +2601,20 @@
       }
     };
 
-    function getAllBusinessCategories() {
+    function getAllBusinessCategories(customMapOverride) {
       const merged = Object.assign({}, BUSINESS_HSN_CATALOG);
-      const custom = (typeof appState !== 'undefined' && appState && appState.customBusinessCategories) ? appState.customBusinessCategories : {};
+      let custom = {};
+      if (customMapOverride && typeof customMapOverride === 'object') {
+        custom = customMapOverride;
+      } else {
+        try {
+          if (typeof appState !== 'undefined' && appState && appState.customBusinessCategories) {
+            custom = appState.customBusinessCategories;
+          }
+        } catch (tdzErr) {
+          custom = {};
+        }
+      }
       Object.keys(custom).forEach(k => {
         if (custom[k] && custom[k].label && Array.isArray(custom[k].items)) {
           merged[k] = custom[k];
@@ -2612,9 +2623,9 @@
       return merged;
     }
 
-    function inferClientBusinessType(client) {
+    function inferClientBusinessType(client, customMapOverride) {
       if (!client) return 'general';
-      const allCats = getAllBusinessCategories();
+      const allCats = getAllBusinessCategories(customMapOverride);
       if (client.businessType && allCats[client.businessType]) return client.businessType;
       const n = String(client.name || '').toLowerCase();
       if (n.includes('tyre') || n.includes('tire') || n.includes('wheel')) return 'tyre_business';
@@ -2677,13 +2688,23 @@
     let lastDetectedColMap = null;
     let pendingDeleteClientId = null;
 
+    const DRIVE_URL_BACKUP_KEY = 'ansari_gst_drive_url_v1';
+
     function loadState() {
+      let backupDriveUrl = '';
+      try {
+        backupDriveUrl = (localStorage.getItem(DRIVE_URL_BACKUP_KEY) || '').trim();
+      } catch (e) {}
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
           const parsed = JSON.parse(raw);
           if (parsed && Array.isArray(parsed.clients) && parsed.returnsData) {
             if (!parsed.gstRules) parsed.gstRules = getDefaultGstRules();
+            if (!parsed.gstRules.driveWebhookUrl && backupDriveUrl) {
+              parsed.gstRules.driveWebhookUrl = backupDriveUrl;
+              parsed.gstRules.autoCloudSync = true;
+            }
             if (!parsed.security) parsed.security = getDefaultSecurity();
             if (!parsed.firmProfile) {
               parsed.firmProfile = {
@@ -2695,12 +2716,13 @@
               };
             }
             if (!Array.isArray(parsed.bills)) parsed.bills = [];
+            const loadedCats = getAllBusinessCategories(parsed.customBusinessCategories);
             parsed.clients.forEach(c => {
               if (typeof c.proprietor === 'undefined') c.proprietor = '';
               if (typeof c.address === 'undefined') c.address = 'Dhule, Maharashtra';
               if (typeof c.defaultFee === 'undefined') c.defaultFee = 1000;
-              if (!c.businessType || !getAllBusinessCategories()[c.businessType]) {
-                c.businessType = inferClientBusinessType(c);
+              if (!c.businessType || !loadedCats[c.businessType]) {
+                c.businessType = inferClientBusinessType(c, parsed.customBusinessCategories);
               }
             });
             if (parsed.clients.length === 0) parsed.clients = getPreloadedClients();
@@ -2710,7 +2732,12 @@
       } catch (e) {
         // Ignore storage errors
       }
-      return createDefaultState();
+      const defState = createDefaultState();
+      if (backupDriveUrl) {
+        defState.gstRules.driveWebhookUrl = backupDriveUrl;
+        defState.gstRules.autoCloudSync = true;
+      }
+      return defState;
     }
 
     function saveState(opts) {
@@ -2721,6 +2748,12 @@
       }
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        const curUrl = (appState.gstRules && appState.gstRules.driveWebhookUrl) ? appState.gstRules.driveWebhookUrl.trim() : '';
+        if (curUrl) {
+          localStorage.setItem(DRIVE_URL_BACKUP_KEY, curUrl);
+        } else if (options.clearDriveBackup) {
+          localStorage.removeItem(DRIVE_URL_BACKUP_KEY);
+        }
       } catch (e) {
         // Ignore storage errors
       }
@@ -5993,16 +6026,34 @@
     const driveConfigBox = document.getElementById('driveCloudConfigBox');
     document.getElementById('btnShowDriveScriptGuide').addEventListener('click', () => driveConfigBox.classList.toggle('hidden'));
     document.getElementById('btnCloseDriveConfig').addEventListener('click', () => driveConfigBox.classList.add('hidden'));
-    document.getElementById('btnSaveDriveUrl').addEventListener('click', () => {
+    function persistDriveUrlInput(triggerPull) {
       if (!appState.gstRules) appState.gstRules = getDefaultGstRules();
-      const newUrl = document.getElementById('inputDriveWebhookUrl').value.trim();
+      const inputEl = document.getElementById('inputDriveWebhookUrl');
+      const newUrl = inputEl ? inputEl.value.trim() : '';
       appState.gstRules.driveWebhookUrl = newUrl;
       if (newUrl) appState.gstRules.autoCloudSync = true;
       const autoSyncCb = document.getElementById('toggleAutoCloudSync');
       if (autoSyncCb) autoSyncCb.checked = !!appState.gstRules.autoCloudSync;
-      saveState({ skipCloudPush: true });
-      showToast(newUrl ? '✓ Cloud URL saved & Auto Two-Way Sync ON!' : 'Cloud URL cleared.');
-      if (newUrl) pullCloudDatabase({ silent: false, onlyIfNewer: true });
+      saveState({ skipCloudPush: true, keepModifiedAt: true, clearDriveBackup: !newUrl });
+      if (triggerPull) {
+        showToast(newUrl ? '✓ Cloud URL saved & Auto Two-Way Sync ON!' : 'Cloud URL cleared.');
+        if (newUrl) pullCloudDatabase({ silent: false, onlyIfNewer: true });
+      }
+    }
+
+    document.getElementById('btnSaveDriveUrl').addEventListener('click', () => persistDriveUrlInput(true));
+    document.getElementById('inputDriveWebhookUrl').addEventListener('change', () => {
+      const val = document.getElementById('inputDriveWebhookUrl').value.trim();
+      if (val && val.startsWith('https://')) {
+        persistDriveUrlInput(false);
+        showToast('✓ Google Script URL auto-saved!');
+      }
+    });
+    document.getElementById('inputDriveWebhookUrl').addEventListener('blur', () => {
+      const val = document.getElementById('inputDriveWebhookUrl').value.trim();
+      if (val && val.startsWith('https://') && (!appState.gstRules || appState.gstRules.driveWebhookUrl !== val)) {
+        persistDriveUrlInput(false);
+      }
     });
 
     document.getElementById('btnCopyAppsScript').addEventListener('click', () => {
@@ -6143,18 +6194,24 @@
         if (parsed && Array.isArray(parsed.clients) && parsed.returnsData) {
           const cloudTs = Number(parsed.lastModifiedAt || 0);
           const localTs = Number(appState.lastModifiedAt || 0);
-          if (options.onlyIfNewer && localTs > 0 && cloudTs > 0 && cloudTs <= localTs) {
+          const isLocalSetupOnly = Array.isArray(appState.clients) && appState.clients.length === 1 && appState.clients[0].id === 'c_setup';
+          const cloudHasRealClients = Array.isArray(parsed.clients) && parsed.clients.some(c => c.id !== 'c_setup');
+          if (options.onlyIfNewer && !(isLocalSetupOnly && cloudHasRealClients) && localTs > 0 && cloudTs > 0 && cloudTs <= localTs) {
             if (!options.silent) showToast('✓ App already up to date with Google Drive!');
             return true;
           }
           const localUrl = (appState.gstRules && appState.gstRules.driveWebhookUrl) || url;
           const localAuto = !!(appState.gstRules && appState.gstRules.autoCloudSync);
           const localApk = !!(appState.gstRules && appState.gstRules.androidApkMode);
+          const localSec = appState.security ? Object.assign({}, appState.security) : null;
           appState = parsed;
           if (!appState.gstRules) appState.gstRules = getDefaultGstRules();
           if (!appState.gstRules.driveWebhookUrl) appState.gstRules.driveWebhookUrl = localUrl;
           appState.gstRules.autoCloudSync = localAuto || !!appState.gstRules.autoCloudSync;
           appState.gstRules.androidApkMode = localApk || !!appState.gstRules.androidApkMode;
+          if (localSec && localSec.isDefaultPass === false && (!appState.security || appState.security.isDefaultPass === true)) {
+            appState.security = localSec;
+          }
           appState.clients.forEach(c => {
             if (!c.businessType || !getAllBusinessCategories()[c.businessType]) {
               c.businessType = inferClientBusinessType(c);
