@@ -4197,7 +4197,13 @@
     // =========================================================================
     function switchTab(tabId) {
       const topHdr = document.getElementById('appTopHeader');
-      if (topHdr) topHdr.classList.remove('header-auto-hidden');
+      if (topHdr) {
+        topHdr.classList.remove('header-auto-hidden');
+        if (document.activeElement && topHdr.contains(document.activeElement)) {
+          try { document.activeElement.blur(); } catch (e) {}
+        }
+      }
+      window.scrollTo(0, 0);
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabId}`);
       if (target) target.classList.remove('hidden');
@@ -8763,26 +8769,31 @@
     renderBusinessCategorySelectOptions('general');
 
 
-    // Smart Auto-Hide Top Header on Scroll (More room for mobile data entry)
+    // Smart Auto-Hide Top Header on Scroll (Works across ALL tabs on mobile & desktop)
     (function initAutoHideHeader() {
       const hdr = document.getElementById('appTopHeader');
       if (!hdr) return;
       let lastY = window.scrollY || 0;
       let ticking = false;
+      const isEditingHeaderField = () => {
+        const el = document.activeElement;
+        if (!el || !hdr.contains(el)) return false;
+        const tag = (el.tagName || '').toUpperCase();
+        return tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA';
+      };
       window.addEventListener('scroll', () => {
         if (ticking) return;
         ticking = true;
         window.requestAnimationFrame(() => {
           const curY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
           const delta = curY - lastY;
-          const activeInHeader = hdr.contains(document.activeElement);
-          if (curY <= 40 || activeInHeader) {
+          if (curY <= 30 || isEditingHeaderField()) {
             hdr.classList.remove('header-auto-hidden');
             lastY = curY;
-          } else if (delta > 12 && curY > 90) {
+          } else if (delta > 6 && curY > 55) {
             hdr.classList.add('header-auto-hidden');
             lastY = curY;
-          } else if (delta < -10) {
+          } else if (delta < -6) {
             hdr.classList.remove('header-auto-hidden');
             lastY = curY;
           }
