@@ -56,6 +56,13 @@
     @media (min-width: 769px) {
       #androidBottomSafeBar { display: none; }
     }
+    #appTopHeader {
+      transition: transform 0.24s ease-out;
+      will-change: transform;
+    }
+    #appTopHeader.header-auto-hidden {
+      transform: translateY(-100%);
+    }
     #toastBox {
       bottom: calc(var(--android-bottom-guard) + env(safe-area-inset-bottom, 0px) + 14px) !important;
     }
@@ -188,7 +195,7 @@
   </div>
 
   <!-- Top Sticky Mobile App Header -->
-  <header class="brand-navy text-white sticky top-0 z-30 shadow-lg">
+  <header id="appTopHeader" class="brand-navy text-white sticky top-0 z-30 shadow-lg">
     <div class="max-w-4xl mx-auto px-3 pt-3 pb-2">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5">
@@ -4189,6 +4196,8 @@
     // EVENT HANDLERS & INTERACTIVITY
     // =========================================================================
     function switchTab(tabId) {
+      const topHdr = document.getElementById('appTopHeader');
+      if (topHdr) topHdr.classList.remove('header-auto-hidden');
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabId}`);
       if (target) target.classList.remove('hidden');
@@ -8752,6 +8761,35 @@
 
     // Ensure custom categories populate on initial load
     renderBusinessCategorySelectOptions('general');
+
+
+    // Smart Auto-Hide Top Header on Scroll (More room for mobile data entry)
+    (function initAutoHideHeader() {
+      const hdr = document.getElementById('appTopHeader');
+      if (!hdr) return;
+      let lastY = window.scrollY || 0;
+      let ticking = false;
+      window.addEventListener('scroll', () => {
+        if (ticking) return;
+        ticking = true;
+        window.requestAnimationFrame(() => {
+          const curY = Math.max(0, window.scrollY || document.documentElement.scrollTop || 0);
+          const delta = curY - lastY;
+          const activeInHeader = hdr.contains(document.activeElement);
+          if (curY <= 40 || activeInHeader) {
+            hdr.classList.remove('header-auto-hidden');
+            lastY = curY;
+          } else if (delta > 12 && curY > 90) {
+            hdr.classList.add('header-auto-hidden');
+            lastY = curY;
+          } else if (delta < -10) {
+            hdr.classList.remove('header-auto-hidden');
+            lastY = curY;
+          }
+          ticking = false;
+        });
+      }, { passive: true });
+    })();
 
     // Initialize App & Lock Screen on Load
     applyLockScreenOnInit();
