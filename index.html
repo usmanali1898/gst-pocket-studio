@@ -2,13 +2,13 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <meta name="theme-color" content="#0b213b" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="GST Studio" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>GST Return Pocket Studio v7.0 Pro — Ansari & Associates</title>
+  <title>GST Return Pocket Studio v7.6 Pro — Ansari & Associates</title>
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.2/dist/jspdf.umd.min.js"></script>
@@ -17,11 +17,47 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <style>
+    :root {
+      --android-bottom-guard: 56px;
+    }
+    @media (min-width: 769px) {
+      :root {
+        --android-bottom-guard: 0px;
+      }
+    }
     body {
       font-family: 'Inter', sans-serif;
       background-color: #f1f5f9;
       color: #0f172a;
       -webkit-tap-highlight-color: transparent;
+      padding-bottom: calc(var(--android-bottom-guard) + env(safe-area-inset-bottom, 0px) + 96px) !important;
+    }
+    .safe-modal-overlay {
+      padding-bottom: calc(var(--android-bottom-guard) + env(safe-area-inset-bottom, 0px) + 18px) !important;
+    }
+    .safe-modal-card {
+      max-height: calc(100dvh - var(--android-bottom-guard) - env(safe-area-inset-bottom, 0px) - 36px) !important;
+    }
+    #androidBottomSafeBar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: calc(var(--android-bottom-guard) + env(safe-area-inset-bottom, 0px));
+      background: #0b213b;
+      border-top: 2px solid #ef5c19;
+      z-index: 60;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: 4px;
+      pointer-events: auto;
+    }
+    @media (min-width: 769px) {
+      #androidBottomSafeBar { display: none; }
+    }
+    #toastBox {
+      bottom: calc(var(--android-bottom-guard) + env(safe-area-inset-bottom, 0px) + 14px) !important;
     }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
@@ -58,7 +94,7 @@
 <body class="min-h-screen pb-24">
 
   <!-- SECURE LOGIN LOCK SCREEN OVERLAY -->
-  <div id="loginLockOverlay" class="fixed inset-0 z-50 brand-navy flex items-center justify-center p-4">
+  <div id="loginLockOverlay" class="safe-modal-overlay fixed inset-0 z-50 brand-navy flex items-center justify-center p-4">
     <div class="bg-white rounded-3xl max-w-sm w-full p-6 shadow-2xl border border-slate-200 space-y-5">
       <div class="text-center space-y-1.5">
         <div class="w-14 h-14 rounded-2xl brand-orange text-white font-extrabold text-xl flex items-center justify-center mx-auto shadow-lg">
@@ -162,7 +198,7 @@
           <div>
             <div class="flex items-center gap-1.5 flex-wrap">
               <h1 class="font-bold text-base sm:text-lg leading-tight tracking-tight">GST Pocket Studio</h1>
-              <span id="appVersionBadge" class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v7.0 Pro</span>
+              <span id="appVersionBadge" class="text-[10px] font-semibold uppercase px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-400/30">v7.6 Pro</span>
               <span id="autoSaveBadge" class="text-[10px] font-medium px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 border border-sky-400/30">🟢 Saved</span>
             </div>
             <p class="text-[11px] text-slate-300">Ansari &amp; Associates • GSTR-1/2B/3B Fixed Portal JSON</p>
@@ -293,6 +329,9 @@
           <button id="btnGoUpload2B" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-orange-50 hover:bg-orange-100 text-orange-700 border border-orange-200 transition">
             📂 Upload 2B Excel
           </button>
+          <button id="btnDashSummaryPdf" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 transition">
+            📄 Monthly Summary PDF
+          </button>
           <button id="btnGoJsonExport" type="button" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 transition">
             ⚡ Generate Portal JSON
           </button>
@@ -340,6 +379,7 @@
             <span id="trackerPillTotal" class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-bold">0 Clients</span>
             <span id="trackerPillFiled" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-bold">0 Filed</span>
             <span id="trackerPillPending" class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-bold">0 Pending</span>
+            <button id="trackerPillPendingFees" type="button" title="Open Client Pending Fee Tracker" class="px-2.5 py-0.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold transition">💰 Fees Due: ₹0</button>
           </div>
         </div>
 
@@ -1356,7 +1396,10 @@
           <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">8 Audit Sheets</span>
         </div>
 
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-1">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 pt-1">
+          <button id="btnExportMonthlySummaryPdf" type="button" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs shadow transition">
+            <span>📄</span><span>Branded Monthly GST Summary PDF</span>
+          </button>
           <button id="btnShareWhatsApp" type="button" class="flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">
             <span>💬</span><span>Send Computation on WhatsApp</span>
           </button>
@@ -1887,6 +1930,53 @@
         </div>
       </div>
 
+      <!-- CLIENT PENDING FEE TRACKER & COLLECTION LEDGER (v7.6 Pro) -->
+      <div id="clientFeeTrackerCard" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-3">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-rose-100 text-rose-800">Collection Ledger</span>
+              <h3 class="font-bold text-slate-900 text-sm sm:text-base">💰 Client Pending Fee Tracker</h3>
+            </div>
+            <p class="text-[11px] text-slate-500 mt-0.5">Auto-tracked from saved bills • Record partial/full payment &amp; send 1-tap WhatsApp fee reminders</p>
+          </div>
+          <button id="btnExportPendingFeePdf" type="button" class="px-3 py-1.5 rounded-xl brand-navy hover:opacity-95 text-white text-xs font-bold shadow-sm transition">
+            📄 Pending Fee List PDF
+          </button>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200">
+            <p class="text-[10px] font-bold uppercase text-slate-400">Total Billed</p>
+            <p id="feeKpiBilled" class="text-base font-extrabold text-slate-900 mt-0.5 font-mono">₹0</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
+            <p class="text-[10px] font-bold uppercase text-emerald-700">Collected</p>
+            <p id="feeKpiCollected" class="text-base font-extrabold text-emerald-700 mt-0.5 font-mono">₹0</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-rose-50 border border-rose-200">
+            <p class="text-[10px] font-bold uppercase text-rose-700">Pending Dues</p>
+            <p id="feeKpiPending" class="text-base font-extrabold text-rose-700 mt-0.5 font-mono">₹0</p>
+          </div>
+          <div class="p-2.5 rounded-xl bg-amber-50 border border-amber-200">
+            <p class="text-[10px] font-bold uppercase text-amber-800">Overdue Bills</p>
+            <p id="feeKpiOverdue" class="text-base font-extrabold text-amber-800 mt-0.5 font-mono">0</p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-50 px-3 py-2 rounded-xl border border-slate-200 text-xs">
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button type="button" data-fee-filter="ALL" class="fee-filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-[11px]">All</button>
+            <button type="button" data-fee-filter="PENDING" class="fee-filter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]">⏳ Pending</button>
+            <button type="button" data-fee-filter="OVERDUE" class="fee-filter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]">🔴 Overdue</button>
+            <button type="button" data-fee-filter="SETTLED" class="fee-filter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]">✅ Settled</button>
+          </div>
+          <input id="feeTrackerSearch" type="text" placeholder="Search client..." class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs w-40 sm:w-48 focus:border-orange-500 focus:outline-none" />
+        </div>
+
+        <div id="clientFeeTrackerList" class="space-y-2 max-h-80 overflow-y-auto pr-0.5"></div>
+      </div>
+
       <!-- Create Bill Form: Client Master Auto-Fill + Invoice Details + Dynamic Service Dropdown -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -2115,8 +2205,8 @@
   </main>
 
   <!-- MODAL 1: ADD / EDIT / DELETE CLIENTS (WITH PROPRIETOR NAME) -->
-  <div id="modalClients" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-3">
-    <div class="bg-white rounded-2xl max-w-md w-full p-4 shadow-xl border border-slate-200 space-y-3 max-h-[90vh] overflow-y-auto">
+  <div id="modalClients" class="safe-modal-overlay fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-3">
+    <div class="safe-modal-card bg-white rounded-2xl max-w-md w-full p-4 shadow-xl border border-slate-200 space-y-3 overflow-y-auto">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
         <h3 id="clientModalTitle" class="font-bold text-slate-900 text-base">Manage GST Clients</h3>
         <button id="btnCloseClientModal" type="button" class="text-slate-400 hover:text-slate-600 text-sm font-bold px-2">✕</button>
@@ -2144,10 +2234,14 @@
             </select>
           </div>
         </div>
-        <div>
-          <label class="block text-xs font-semibold text-slate-700">Business Category (Auto HSN Dropdown)</label>
-          <select id="newClientBusinessType" class="mt-1 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:border-orange-500 focus:outline-none">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="newClientBusinessType" class="block text-xs font-semibold text-slate-700">Business Category (Auto HSN Dropdown)</label>
+            <button id="btnToggleNewCatBuilder" type="button" class="text-[11px] font-bold text-orange-600 hover:text-orange-700">+ Add New Category</button>
+          </div>
+          <select id="newClientBusinessType" class="mt-0.5 w-full rounded-xl border border-slate-300 px-3 py-2 text-xs bg-white focus:border-orange-500 focus:outline-none">
             <option value="pharma">Pharmaceuticals &amp; Medicines (Dawai / Goliyan)</option>
+            <option value="tyre_business">Old &amp; New Tyre Purchase &amp; Sale</option>
             <option value="fridge_ac_parts">Refrigerator &amp; AC Spare Parts</option>
             <option value="solar">Solar Energy (Panels, Inverters &amp; Services)</option>
             <option value="spices_masala">Spices &amp; Masala Powders (Mirchi, Haldi, Dhaniya)</option>
@@ -2156,7 +2250,53 @@
             <option value="mobile_electronics">Smartphones, Accessories &amp; Electronics</option>
             <option value="furniture">Furniture (Wood, Steel, Sofa, Mattress)</option>
             <option value="general">General Trading / Custom HSN</option>
+            <option value="__ADD_NEW_CAT__">➕ Add New Business Category...</option>
           </select>
+
+          <!-- INLINE NEW BUSINESS CATEGORY + SMART AUTO-HSN MULTI-SELECT BUILDER (v7.6 Pro) -->
+          <div id="customCategoryBuilderBox" class="hidden rounded-xl border-2 border-orange-300 bg-orange-50/70 p-3 space-y-2.5 text-xs">
+            <div class="flex items-center justify-between">
+              <span class="font-extrabold text-orange-950 text-[11px] uppercase tracking-wider">✨ Add New Business Category &amp; Auto-HSN</span>
+              <button id="btnCloseNewCatBuilder" type="button" class="text-[11px] font-bold text-slate-500 hover:text-rose-600">✕ Close</button>
+            </div>
+            <div>
+              <label for="customCatNameInput" class="block text-[11px] font-semibold text-slate-700">Business Category Name / Details *</label>
+              <input id="customCatNameInput" type="text" placeholder="e.g. Old & New Tyre Purchase Sale, Hardware, Bakery..." class="mt-0.5 w-full rounded-lg border border-orange-300 bg-white px-2.5 py-1.5 text-xs font-semibold focus:border-orange-500 focus:outline-none" />
+              <p class="text-[10px] text-orange-800 mt-0.5">Business ka naam type karein — matching GST HSN/SAC codes niche apne aap aayenge, jitne chahiye tick karein!</p>
+            </div>
+
+            <div class="flex items-center justify-between gap-2">
+              <span id="customCatSelectedCount" class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-600 text-white">0 HSN Selected</span>
+              <div class="flex items-center gap-1.5">
+                <button id="btnCatSelectAllHsn" type="button" class="text-[10px] font-bold text-blue-700 hover:underline">Select Shown</button>
+                <span class="text-slate-300">|</span>
+                <button id="btnCatClearAllHsn" type="button" class="text-[10px] font-bold text-slate-500 hover:underline">Clear</button>
+              </div>
+            </div>
+
+            <div id="customCatHsnResults" class="max-h-40 overflow-y-auto space-y-1 bg-white p-2 rounded-lg border border-orange-200"></div>
+
+            <!-- Add Any Unlisted Manual HSN into this Category -->
+            <div class="bg-white/90 p-2 rounded-lg border border-slate-200 space-y-1.5">
+              <p class="text-[10px] font-bold text-slate-600 uppercase">Koi aur HSN manually add karna ho to:</p>
+              <div class="grid grid-cols-12 gap-1.5">
+                <input id="manualCatHsnCode" type="text" placeholder="HSN (e.g. 4011)" class="col-span-3 rounded-lg border border-slate-300 px-2 py-1 text-[11px] font-mono" />
+                <input id="manualCatHsnDesc" type="text" placeholder="Item / Service Name" class="col-span-5 rounded-lg border border-slate-300 px-2 py-1 text-[11px]" />
+                <select id="manualCatHsnRate" class="col-span-2 rounded-lg border border-slate-300 px-1 py-1 text-[11px] bg-white">
+                  <option value="0">0%</option>
+                  <option value="5">5%</option>
+                  <option value="12">12%</option>
+                  <option value="18" selected>18%</option>
+                  <option value="28">28%</option>
+                </select>
+                <button id="btnAddManualCatHsn" type="button" class="col-span-2 rounded-lg bg-slate-900 text-white font-bold text-[11px] py-1">+Add</button>
+              </div>
+            </div>
+
+            <button id="btnSaveCustomCategory" type="button" class="w-full py-2 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs shadow transition">
+              ✅ Save Business Category &amp; Use for Client
+            </button>
+          </div>
         </div>
         <div>
           <label class="block text-xs font-semibold text-slate-700">Billing Address</label>
@@ -2183,7 +2323,7 @@
   </div>
 
   <!-- MODAL 2: ANDROID PHONE INSTALLATION GUIDE -->
-  <div id="modalInstallGuide" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-3">
+  <div id="modalInstallGuide" class="safe-modal-overlay fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs hidden items-center justify-center p-3">
     <div class="bg-white rounded-2xl max-w-lg w-full p-4 shadow-xl border border-slate-200 space-y-3">
       <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
         <div>
@@ -2213,7 +2353,7 @@
   </div>
 
   <!-- MODAL 3: UNIVERSAL ANDROID APK / WEBVIEW EXPORT & DOWNLOAD SHEET -->
-  <div id="modalUniversalExport" class="fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs hidden items-center justify-center p-3">
+  <div id="modalUniversalExport" class="safe-modal-overlay fixed inset-0 z-50 bg-slate-900/65 backdrop-blur-xs hidden items-center justify-center p-3">
     <div class="bg-white rounded-3xl max-w-md w-full p-5 shadow-2xl border border-slate-200 space-y-3.5">
       <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
         <div>
@@ -2265,6 +2405,11 @@
 
   <!-- TOAST NOTIFICATION -->
   <div id="toastBox" class="fixed bottom-5 right-5 z-50 hidden bg-slate-900 text-white text-xs font-semibold px-4 py-2.5 rounded-xl shadow-lg border border-slate-700"></div>
+
+  <!-- ANDROID SYSTEM NAVIGATION SAFE-GUARD BAR (Prevents accidental Back button tap) -->
+  <div id="androidBottomSafeBar" aria-hidden="true">
+    <span class="text-[9px] font-semibold tracking-wider text-slate-300/80 uppercase">Ansari &amp; Associates • Safe Touch Guard</span>
+  </div>
 
   <script>
     // =========================================================================
@@ -2423,6 +2568,19 @@
           { code: '940429', name: 'Mattresses, Pillows & Cushions', rate: 18 }
         ]
       },
+      tyre_business: {
+        label: 'Old & New Tyres',
+        items: [
+          { code: '4011', name: 'New Pneumatic Rubber Tyres (Car, Bike, Truck, Bus)', rate: 28 },
+          { code: '401170', name: 'New Agricultural / Tractor Tyres', rate: 18 },
+          { code: '4012', name: 'Retreaded / Used / Old Pneumatic Tyres', rate: 28 },
+          { code: '401219', name: 'Retreaded Rubber Tyres (Commercial / Passenger)', rate: 18 },
+          { code: '4013', name: 'Inner Rubber Tubes for Tyres', rate: 28 },
+          { code: '4004', name: 'Old / Scrap / Waste Rubber & Cut Tyres', rate: 5 },
+          { code: '870870', name: 'Wheel Rims, Alloys & Tyre Accessories', rate: 28 },
+          { code: '998729', name: 'Tyre Puncture, Fitting, Alignment & Repair Service', rate: 18 }
+        ]
+      },
       general: {
         label: 'General Trading',
         items: [
@@ -2436,10 +2594,23 @@
       }
     };
 
+    function getAllBusinessCategories() {
+      const merged = Object.assign({}, BUSINESS_HSN_CATALOG);
+      const custom = (typeof appState !== 'undefined' && appState && appState.customBusinessCategories) ? appState.customBusinessCategories : {};
+      Object.keys(custom).forEach(k => {
+        if (custom[k] && custom[k].label && Array.isArray(custom[k].items)) {
+          merged[k] = custom[k];
+        }
+      });
+      return merged;
+    }
+
     function inferClientBusinessType(client) {
       if (!client) return 'general';
-      if (client.businessType && BUSINESS_HSN_CATALOG[client.businessType]) return client.businessType;
+      const allCats = getAllBusinessCategories();
+      if (client.businessType && allCats[client.businessType]) return client.businessType;
       const n = String(client.name || '').toLowerCase();
+      if (n.includes('tyre') || n.includes('tire') || n.includes('wheel')) return 'tyre_business';
       if (n.includes('pharma') || n.includes('pharama') || n.includes('medical')) return 'pharma';
       if (n.includes('referigrator') || n.includes('refrigerator') || n.includes('refreeze')) return 'fridge_ac_parts';
       if (n.includes('solar') || n.includes('electrical')) return 'solar';
@@ -2452,7 +2623,8 @@
     }
 
     function getDefaultHsnForClient(client) {
-      const cat = BUSINESS_HSN_CATALOG[inferClientBusinessType(client)] || BUSINESS_HSN_CATALOG.general;
+      const allCats = getAllBusinessCategories();
+      const cat = allCats[inferClientBusinessType(client)] || BUSINESS_HSN_CATALOG.general;
       return (cat.items && cat.items[0]) ? cat.items[0].code : '9983';
     }
 
@@ -2520,7 +2692,7 @@
               if (typeof c.proprietor === 'undefined') c.proprietor = '';
               if (typeof c.address === 'undefined') c.address = 'Dhule, Maharashtra';
               if (typeof c.defaultFee === 'undefined') c.defaultFee = 1000;
-              if (!c.businessType || !BUSINESS_HSN_CATALOG[c.businessType]) {
+              if (!c.businessType || !getAllBusinessCategories()[c.businessType]) {
                 c.businessType = inferClientBusinessType(c);
               }
             });
@@ -3389,7 +3561,8 @@
       const tag = document.getElementById(tagId);
       if (!sel || !inp) return;
       const bizKey = inferClientBusinessType(client);
-      const cat = BUSINESS_HSN_CATALOG[bizKey] || BUSINESS_HSN_CATALOG.general;
+      const allCats = getAllBusinessCategories();
+      const cat = allCats[bizKey] || BUSINESS_HSN_CATALOG.general;
       if (tag) tag.textContent = cat.label;
       const prevVal = sel.value;
       const esc = v => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -3887,6 +4060,7 @@
       if (typeof renderClientsTab === 'function') renderClientsTab();
       if (typeof renderHistoryTab === 'function') renderHistoryTab();
       if (typeof renderBillingTab === 'function') renderBillingTab();
+      if (typeof renderClientFeeTracker === 'function') renderClientFeeTracker();
       const autoSyncCb = document.getElementById('toggleAutoCloudSync');
       if (autoSyncCb) autoSyncCb.checked = !!(rules && rules.autoCloudSync);
 
@@ -4388,6 +4562,7 @@
           document.getElementById('newClientProprietor').value = c.proprietor || '';
           document.getElementById('newClientGstin').value = c.gstin || '';
           document.getElementById('newClientFreq').value = c.freq || 'Monthly';
+          if (typeof renderBusinessCategorySelectOptions === 'function') renderBusinessCategorySelectOptions(inferClientBusinessType(c));
           const bizSel = document.getElementById('newClientBusinessType');
           if (bizSel) bizSel.value = inferClientBusinessType(c);
           document.getElementById('newClientAddress').value = c.address || '';
@@ -5966,7 +6141,7 @@
           appState.gstRules.autoCloudSync = localAuto || !!appState.gstRules.autoCloudSync;
           appState.gstRules.androidApkMode = localApk || !!appState.gstRules.androidApkMode;
           appState.clients.forEach(c => {
-            if (!c.businessType || !BUSINESS_HSN_CATALOG[c.businessType]) {
+            if (!c.businessType || !getAllBusinessCategories()[c.businessType]) {
               c.businessType = inferClientBusinessType(c);
             }
           });
@@ -6072,7 +6247,8 @@
       const proprietor = document.getElementById('newClientProprietor').value.trim();
       const gstin = document.getElementById('newClientGstin').value.trim().toUpperCase();
       const freq = document.getElementById('newClientFreq').value;
-      const businessType = (document.getElementById('newClientBusinessType') ? document.getElementById('newClientBusinessType').value : 'general') || 'general';
+      let businessType = (document.getElementById('newClientBusinessType') ? document.getElementById('newClientBusinessType').value : 'general');
+      if (businessType === '__ADD_NEW_CAT__') { showToast('Pehle upar Save Business Category button dabakar category save karein!'); return; }
       const address = (document.getElementById('newClientAddress') ? document.getElementById('newClientAddress').value.trim() : '') || 'Dhule, Maharashtra';
       const phone = document.getElementById('newClientPhone').value.trim();
 
@@ -7158,7 +7334,7 @@
             const phone = pickField(row, ['mobile', 'phone', 'contact', 'whatsapp']).replace(/[^0-9]/g, '').slice(-10);
             const feeNum = parseFloat(pickField(row, ['fee', 'charge', 'amount']).replace(/[^0-9.]/g, '')) || 1000;
             const address = pickField(row, ['address', 'location', 'city']) || 'Dhule, Maharashtra';
-            const bizType = (rawBiz && BUSINESS_HSN_CATALOG[rawBiz])
+            const bizType = (rawBiz && getAllBusinessCategories()[rawBiz])
               ? rawBiz
               : inferClientBusinessType({ name, gstin });
 
@@ -7365,6 +7541,7 @@
               <button type="button" data-trk-wa-data="${c.id}" title="WhatsApp Data Reminder" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px]">📩 Data</button>
               <button type="button" data-trk-wa-fee="${c.id}" title="WhatsApp Fee Reminder" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 font-bold text-[10px]">💰 Fee</button>
               <button type="button" data-trk-wa-filed="${c.id}" title="WhatsApp Filed Confirmation" class="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-[10px]">✅ Filed</button>
+              <button type="button" data-trk-pdf="${c.id}" title="Download Branded Monthly GST Summary PDF" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 font-bold text-[10px]">📄 PDF</button>
               <button type="button" data-trk-open="${c.id}" class="px-2 py-1 rounded-lg bg-slate-900 text-white font-bold text-[10px]">Open</button>
             </div>
           </div>
@@ -7701,6 +7878,880 @@
     // Bind Business-Wise HSN Dropdowns (B2B & B2C)
     bindHsnDropdownListener('b2bHsnSelect', 'b2bHsn', 'b2bRate', null);
     bindHsnDropdownListener('b2cHsnSelect', 'b2cHsn', 'b2cRate', 'b2cDesc');
+
+
+    // =========================================================================
+    // V7.5 PRO UPGRADE 1: 1-CLICK BRANDED MONTHLY GST SUMMARY PDF
+    // =========================================================================
+    function generateMonthlyGstSummaryPdf(targetClientId) {
+      if (!window.jspdf || !window.jspdf.jsPDF) {
+        showToast('PDF engine loading... please check internet connection.');
+        return;
+      }
+      const client = appState.clients.find(c => c.id === (targetClientId || appState.activeClientId)) || appState.clients[0];
+      if (!client) { showToast('No client found.'); return; }
+
+      const month = appState.activeMonth;
+      const fy = appState.activeFY;
+      const rec = getClientPeriodRecord(client.id, month, fy) || ensureClientPeriodRecord(client.id, month, fy);
+      const calc = computeGstSummary(rec);
+      const fp = appState.firmProfile || {
+        firmName: 'ANSARI AND ASSOCIATES',
+        address: 'Madina Park Master Colony Near Hotel Raat Raani Dhule 424001',
+        phone: '8793525470 - 9373525470',
+        email: 'ansariandassociatesdhule@gmail.com',
+        logoDataUrl: ''
+      };
+      const periodCode = (typeof getReturnPeriodMMYYYY === 'function') ? getReturnPeriodMMYYYY(month, fy) : `${month} ${fy}`;
+      const g1Done = typeof rec.gstr1Filed === 'boolean' ? rec.gstr1Filed : rec.status === 'Filed';
+      const g3bDone = typeof rec.gstr3bFiled === 'boolean' ? rec.gstr3bFiled : rec.status === 'Filed';
+      const isQ = (client.freq === 'Quarterly' || client.freq === 'QRMP');
+      const fmtRs = (v) => 'Rs. ' + (Number(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      // Branded Navy + Orange Letterhead Banner
+      doc.setFillColor(11, 33, 59);
+      doc.rect(0, 0, 210, 34, 'F');
+      doc.setFillColor(239, 92, 25);
+      doc.rect(0, 34, 210, 2.5, 'F');
+
+      let textX = 14;
+      if (fp.logoDataUrl) {
+        try { doc.addImage(fp.logoDataUrl, 12, 5, 22, 22); textX = 38; } catch (e) {}
+      }
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(15);
+      doc.text(fp.firmName || 'ANSARI AND ASSOCIATES', textX, 13);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8);
+      doc.text(fp.address || '', textX, 19.5);
+      doc.text(`Mob: ${fp.phone || ''}  |  Email: ${fp.email || ''}`, textX, 25);
+
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.setTextColor(255, 200, 120);
+      doc.text('MONTHLY GST SUMMARY', 196, 13, { align: 'right' });
+      doc.setFontSize(8.5);
+      doc.setTextColor(255, 255, 255);
+      doc.text(`Period: ${month} (${fy})  |  FP: ${periodCode}`, 196, 19.5, { align: 'right' });
+      const todayStr = new Date().toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+      doc.text(`Generated: ${todayStr}`, 196, 25, { align: 'right' });
+
+      // Client & Filing Status Box
+      doc.setFillColor(248, 250, 252);
+      doc.setDrawColor(226, 232, 240);
+      doc.roundedRect(14, 41, 182, 24, 2, 2, 'FD');
+
+      doc.setTextColor(15, 23, 42);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10.5);
+      doc.text(client.name || '-', 18, 48);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(71, 85, 105);
+      doc.text(`Proprietor: ${client.proprietor || '-'}   |   GSTIN: ${client.gstin || '-'}`, 18, 54);
+      doc.text(`Filing Type: ${isQ ? 'Quarterly (QRMP)' : 'Monthly'}   |   Contact: ${client.phone || '-'}`, 18, 59.5);
+
+      // Filing Status Pills on right inside box
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8);
+      doc.setTextColor(g1Done ? 5 : 180, g1Done ? 150 : 83, g1Done ? 105 : 9);
+      doc.text(`GSTR-1: ${g1Done ? 'FILED' : 'PENDING'}`, 192, 49, { align: 'right' });
+      doc.setTextColor(g3bDone ? 5 : 180, g3bDone ? 150 : 83, g3bDone ? 105 : 9);
+      doc.text(`GSTR-3B: ${g3bDone ? 'FILED' : 'PENDING'}`, 192, 56, { align: 'right' });
+
+      // 4 Executive KPI Cards
+      const kpis = [
+        { label: 'NET OUTPUT TAX', val: fmtRs(calc.outTotalTax), sub: `Taxable: ${fmtRs(calc.outTaxable)}`, bg: [241, 245, 249], fg: [15, 23, 42] },
+        { label: '2B ELIGIBLE ITC', val: fmtRs(calc.curItcTotal), sub: `${calc.eligibleCount || 0} Eligible Bills`, bg: [236, 253, 245], fg: [4, 120, 87] },
+        { label: 'NET CASH CHALLAN', val: fmtRs(calc.netChallanTotal), sub: calc.totalLateFee > 0 ? `Incl. Late Fee ${fmtRs(calc.totalLateFee)}` : 'Tax Payable in Cash', bg: [255, 241, 242], fg: [190, 18, 60] },
+        { label: 'CLOSING ITC C/F', val: fmtRs(calc.closingItcTotal), sub: 'Carry Forward to Next', bg: [239, 246, 255], fg: [29, 78, 216] }
+      ];
+      kpis.forEach((k, idx) => {
+        const x = 14 + idx * 46.5;
+        doc.setFillColor(...k.bg);
+        doc.setDrawColor(226, 232, 240);
+        doc.roundedRect(x, 69, 43.5, 19, 2, 2, 'FD');
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(6.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(k.label, x + 3, 74);
+        doc.setFontSize(9.5);
+        doc.setTextColor(...k.fg);
+        doc.text(k.val, x + 3, 80.5);
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(6.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(k.sub, x + 3, 85.5);
+      });
+
+      // Table 1: Outward Supplies (GSTR-1 Summary)
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(11, 33, 59);
+      doc.text('1. Outward Supplies Summary (Form GSTR-1)', 14, 96);
+
+      const b2bCnt = (rec.b2bSales || []).length;
+      const b2cCnt = (rec.b2cSales || []).length;
+      const cdnCnt = (rec.cdnNotes || []).length;
+
+      doc.autoTable({
+        startY: 98.5,
+        head: [['Table / Particulars', 'Count', 'Taxable Value', 'IGST', 'CGST', 'SGST', 'Total Tax']],
+        body: [
+          ['4A. B2B Invoices (Registered)', String(b2bCnt), fmtRs(calc.b2bTaxable), fmtRs(calc.b2bIgst), fmtRs(calc.b2bCgst), fmtRs(calc.b2bSgst), fmtRs(calc.b2bTotalTax)],
+          ['7. B2C Small Supplies', String(b2cCnt), fmtRs(calc.b2cTaxable), fmtRs(calc.b2cIgst), fmtRs(calc.b2cCgst), fmtRs(calc.b2cSgst), fmtRs(calc.b2cTotalTax)],
+          ['9B. Credit / Debit Notes (Net)', String(cdnCnt), fmtRs(calc.cdnNetTaxable), fmtRs(calc.cdnNetIgst), fmtRs(calc.cdnNetCgst), fmtRs(calc.cdnNetSgst), fmtRs(calc.cdnNetTotalTax)],
+          ['NET OUTWARD LIABILITY', String(b2bCnt + b2cCnt + cdnCnt), fmtRs(calc.outTaxable), fmtRs(calc.outIgst), fmtRs(calc.outCgst), fmtRs(calc.outSgst), fmtRs(calc.outTotalTax)]
+        ],
+        headStyles: { fillColor: [11, 33, 59], textColor: 255, fontSize: 8 },
+        styles: { fontSize: 7.8, cellPadding: 2.4 },
+        columnStyles: {
+          1: { halign: 'center', cellWidth: 14 },
+          2: { halign: 'right' }, 3: { halign: 'right' }, 4: { halign: 'right' }, 5: { halign: 'right' },
+          6: { halign: 'right', fontStyle: 'bold' }
+        },
+        didParseCell: (data) => {
+          if (data.row.index === 3 && data.section === 'body') {
+            data.cell.styles.fillColor = [241, 245, 249];
+            data.cell.styles.fontStyle = 'bold';
+          }
+        }
+      });
+
+      // Table 2: ITC & GSTR-3B Rule 88A Set-Off Summary
+      const y2 = doc.lastAutoTable.finalY + 7;
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.5);
+      doc.setTextColor(11, 33, 59);
+      doc.text('2. Input Tax Credit (GSTR-2B), Rule 88A Set-Off & Cash Challan (Form GSTR-3B)', 14, y2);
+
+      const g3bRows = [
+        ['Opening Electronic Credit Ledger', fmtRs(calc.opIgst), fmtRs(calc.opCgst), fmtRs(calc.opSgst), fmtRs(calc.opTotal)],
+        [`Current Month GSTR-2B Eligible ITC (${calc.eligibleCount || 0} Bills)`, fmtRs(calc.curItcIgst), fmtRs(calc.curItcCgst), fmtRs(calc.curItcSgst), fmtRs(calc.curItcTotal)],
+        ['Less: ITC Reversal / Ineligible', fmtRs(calc.revIgst), fmtRs(calc.revCgst), fmtRs(calc.revSgst), fmtRs(calc.revTotal)],
+        ['Total Available ITC Pool', fmtRs(calc.availIgst), fmtRs(calc.availCgst), fmtRs(calc.availSgst), fmtRs(calc.availTotal)],
+        ['Tax Paid via ITC (Rule 88A Optimized)', fmtRs(calc.taxPaidByItcIgst), fmtRs(calc.taxPaidByItcCgst), fmtRs(calc.taxPaidByItcSgst), fmtRs(round2(calc.taxPaidByItcIgst + calc.taxPaidByItcCgst + calc.taxPaidByItcSgst))],
+        ['Late Fee & Interest (if any)', fmtRs(calc.interestIgst), fmtRs(round2(calc.lateFeeCgst + calc.interestCgst)), fmtRs(round2(calc.lateFeeSgst + calc.interestSgst)), fmtRs(round2(calc.totalLateFee + calc.interestTotal))],
+        ['NET CASH CHALLAN PAYABLE (PMT-06)', fmtRs(calc.netChallanIgst), fmtRs(calc.netChallanCgst), fmtRs(calc.netChallanSgst), fmtRs(calc.netChallanTotal)],
+        ['Closing ITC Balance Carry-Forward', fmtRs(calc.closingItcIgst), fmtRs(calc.closingItcCgst), fmtRs(calc.closingItcSgst), fmtRs(calc.closingItcTotal)]
+      ];
+
+      doc.autoTable({
+        startY: y2 + 2.5,
+        head: [['GSTR-3B Head / Description', 'IGST', 'CGST', 'SGST', 'Total']],
+        body: g3bRows,
+        headStyles: { fillColor: [239, 92, 25], textColor: 255, fontSize: 8 },
+        styles: { fontSize: 7.8, cellPadding: 2.4 },
+        columnStyles: {
+          1: { halign: 'right' }, 2: { halign: 'right' }, 3: { halign: 'right' },
+          4: { halign: 'right', fontStyle: 'bold' }
+        },
+        didParseCell: (data) => {
+          if (data.section === 'body' && data.row.index === 6) {
+            data.cell.styles.fillColor = [255, 241, 242];
+            data.cell.styles.textColor = [190, 18, 60];
+            data.cell.styles.fontStyle = 'bold';
+          }
+          if (data.section === 'body' && data.row.index === 7) {
+            data.cell.styles.fillColor = [236, 253, 245];
+            data.cell.styles.textColor = [4, 120, 87];
+            data.cell.styles.fontStyle = 'bold';
+          }
+        }
+      });
+
+      // Optional Table 3: Top HSN Summary Snapshot (if available and fits on page)
+      const hsnRows = (typeof getEffectiveHsnSummary === 'function') ? getEffectiveHsnSummary(rec) : [];
+      let endY = doc.lastAutoTable.finalY + 8;
+      if (hsnRows.length > 0 && endY < 225) {
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(11, 33, 59);
+        doc.text(`3. Table 12 HSN Summary Snapshot (${hsnRows.length} Code${hsnRows.length > 1 ? 's' : ''})`, 14, endY);
+        doc.autoTable({
+          startY: endY + 2,
+          head: [['HSN', 'Description', 'Rate', 'Qty', 'Taxable Value', 'Total Tax']],
+          body: hsnRows.slice(0, 8).map(h => [
+            h.hsn || '-',
+            String(h.desc || '-').slice(0, 32),
+            `${h.rate || 0}%`,
+            String(h.qty || 1),
+            fmtRs(h.taxable || 0),
+            fmtRs(round2((Number(h.igst) || 0) + (Number(h.cgst) || 0) + (Number(h.sgst) || 0)))
+          ]),
+          headStyles: { fillColor: [51, 65, 85], textColor: 255, fontSize: 7.5 },
+          styles: { fontSize: 7.4, cellPadding: 2 },
+          columnStyles: { 2: { halign: 'center' }, 3: { halign: 'center' }, 4: { halign: 'right' }, 5: { halign: 'right', fontStyle: 'bold' } }
+        });
+        endY = doc.lastAutoTable.finalY + 9;
+      }
+
+      // Signatory & Footer
+      if (endY > 265) { doc.addPage(); endY = 25; }
+      doc.setDrawColor(226, 232, 240);
+      doc.line(14, endY, 196, endY);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.setTextColor(100, 116, 139);
+      doc.text('Prepared for client record & GST filing verification. Figures are based on invoices & GSTR-2B records.', 14, endY + 5);
+      doc.text(`Contact: ${fp.phone || ''}  |  ${fp.email || ''}`, 14, endY + 9.5);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(8.5);
+      doc.setTextColor(11, 33, 59);
+      doc.text(`For ${fp.firmName || 'ANSARI AND ASSOCIATES'}`, 196, endY + 5, { align: 'right' });
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(7.5);
+      doc.text('Authorized Tax Consultant', 196, endY + 12, { align: 'right' });
+
+      const safeCl = (client.name || 'Client').replace(/[^a-zA-Z0-9]/g, '_');
+      const safePer = `${month}_${fy}`.replace(/[^a-zA-Z0-9]/g, '_');
+      universalDownloadPdf(doc, `GST_Summary_${safeCl}_${safePer}.pdf`, 'Monthly GST Summary PDF');
+    }
+
+    const btnDashPdf = document.getElementById('btnDashSummaryPdf');
+    if (btnDashPdf) btnDashPdf.addEventListener('click', () => generateMonthlyGstSummaryPdf(appState.activeClientId));
+    const btnExpPdf = document.getElementById('btnExportMonthlySummaryPdf');
+    if (btnExpPdf) btnExpPdf.addEventListener('click', () => generateMonthlyGstSummaryPdf(appState.activeClientId));
+
+    // =========================================================================
+    // V7.5 PRO UPGRADE 2: CLIENT PENDING FEE TRACKER & COLLECTION LEDGER
+    // =========================================================================
+    let activeFeeFilter = 'ALL';
+    let openPartialPayClientId = null;
+
+    function parseBillDateSafe(str) {
+      if (!str || str === '-') return null;
+      const parts = String(str).split(/[-\/]/);
+      if (parts.length !== 3) return null;
+      if (parts[0].length === 4) {
+        return new Date(Number(parts[0]), Number(parts[1]) - 1, Number(parts[2]));
+      }
+      return new Date(Number(parts[2]), Number(parts[1]) - 1, Number(parts[0]));
+    }
+
+    function getBillPaidAmount(b) {
+      const total = round2(Number(b.grandTotal) || 0);
+      if (b.paid) return total;
+      return Math.min(total, Math.max(0, round2(Number(b.paidAmount) || 0)));
+    }
+
+    function getBillPendingAmount(b) {
+      const total = round2(Number(b.grandTotal) || 0);
+      return Math.max(0, round2(total - getBillPaidAmount(b)));
+    }
+
+    function computeClientFeeSummaryList() {
+      const bills = appState.bills || [];
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const map = {};
+      appState.clients.forEach(c => {
+        map[c.id] = {
+          clientId: c.id,
+          clientName: c.name,
+          clientPhone: c.phone || '',
+          freq: c.freq || 'Monthly',
+          totalBilled: 0,
+          totalCollected: 0,
+          totalPending: 0,
+          unpaidCount: 0,
+          overdueCount: 0,
+          unpaidInvNos: [],
+          oldestDueStr: ''
+        };
+      });
+
+      bills.forEach(b => {
+        const cid = b.clientId || ('legacy_' + b.clientName);
+        if (!map[cid]) {
+          map[cid] = {
+            clientId: cid,
+            clientName: b.clientName || 'Client',
+            clientPhone: b.clientPhone || '',
+            freq: b.clientType || 'Monthly',
+            totalBilled: 0,
+            totalCollected: 0,
+            totalPending: 0,
+            unpaidCount: 0,
+            overdueCount: 0,
+            unpaidInvNos: [],
+            oldestDueStr: ''
+          };
+        }
+        const entry = map[cid];
+        const gt = round2(Number(b.grandTotal) || 0);
+        const pd = getBillPaidAmount(b);
+        const pen = getBillPendingAmount(b);
+        entry.totalBilled = round2(entry.totalBilled + gt);
+        entry.totalCollected = round2(entry.totalCollected + pd);
+        entry.totalPending = round2(entry.totalPending + pen);
+        if (pen > 0.01) {
+          entry.unpaidCount += 1;
+          entry.unpaidInvNos.push(b.invNo);
+          const dd = parseBillDateSafe(b.dueDate);
+          if (dd && dd < today) entry.overdueCount += 1;
+          if (!entry.oldestDueStr && b.dueDate && b.dueDate !== '-') entry.oldestDueStr = b.dueDate;
+        }
+      });
+
+      return Object.values(map).sort((a, b) => (b.totalPending - a.totalPending) || (b.totalBilled - a.totalBilled));
+    }
+
+    function renderClientFeeTracker() {
+      const summary = computeClientFeeSummaryList();
+      let grandBilled = 0, grandCollected = 0, grandPending = 0, grandOverdue = 0, clientsWithDues = 0;
+      summary.forEach(s => {
+        grandBilled = round2(grandBilled + s.totalBilled);
+        grandCollected = round2(grandCollected + s.totalCollected);
+        grandPending = round2(grandPending + s.totalPending);
+        grandOverdue += s.overdueCount;
+        if (s.totalPending > 0.01) clientsWithDues += 1;
+      });
+
+      // Update Tab 1 Dashboard clickable pill
+      const dashPill = document.getElementById('trackerPillPendingFees');
+      if (dashPill) {
+        dashPill.textContent = clientsWithDues > 0
+          ? `💰 Fees Due: ${fmtINR(grandPending)} (${clientsWithDues})`
+          : `💰 Fees: All Clear`;
+        dashPill.className = clientsWithDues > 0
+          ? 'px-2.5 py-0.5 rounded-full bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold transition'
+          : 'px-2.5 py-0.5 rounded-full bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold transition';
+      }
+
+      const kB = document.getElementById('feeKpiBilled');
+      const kC = document.getElementById('feeKpiCollected');
+      const kP = document.getElementById('feeKpiPending');
+      const kO = document.getElementById('feeKpiOverdue');
+      if (kB) kB.textContent = fmtINR(grandBilled);
+      if (kC) kC.textContent = fmtINR(grandCollected);
+      if (kP) kP.textContent = fmtINR(grandPending);
+      if (kO) kO.textContent = `${grandOverdue} Bill${grandOverdue === 1 ? '' : 's'}`;
+
+      const listEl = document.getElementById('clientFeeTrackerList');
+      if (!listEl) return;
+
+      const q = (document.getElementById('feeTrackerSearch')?.value || '').trim().toLowerCase();
+      const filtered = summary.filter(s => {
+        if (q && !s.clientName.toLowerCase().includes(q)) return false;
+        if (activeFeeFilter === 'PENDING') return s.totalPending > 0.01;
+        if (activeFeeFilter === 'OVERDUE') return s.overdueCount > 0;
+        if (activeFeeFilter === 'SETTLED') return s.totalBilled > 0 && s.totalPending <= 0.01;
+        return s.totalBilled > 0 || appState.clients.length <= 25;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<div class="py-5 text-center text-xs text-slate-400">No clients match this fee filter. Save a client bill below to start tracking dues automatically.</div>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(s => {
+        const hasPending = s.totalPending > 0.01;
+        const isOverdue = s.overdueCount > 0;
+        const isPartialOpen = openPartialPayClientId === s.clientId;
+        return `
+          <div class="p-3 rounded-xl border ${isOverdue ? 'border-rose-300 bg-rose-50/40' : (hasPending ? 'border-amber-200 bg-amber-50/30' : 'border-slate-200 bg-white')} space-y-2 text-xs">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-bold text-slate-900 truncate">${s.clientName}</span>
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${s.freq}</span>
+                  ${isOverdue ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-rose-600 text-white">🔴 ${s.overdueCount} Overdue</span>` : (hasPending ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">${s.unpaidCount} Unpaid</span>` : (s.totalBilled > 0 ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">✓ Settled</span>` : `<span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-100 text-slate-500">No Bills</span>`))}
+                </div>
+                <p class="text-[10px] font-mono text-slate-600 mt-0.5">
+                  Billed: <strong>${fmtINR(s.totalBilled)}</strong> • Paid: <strong class="text-emerald-700">${fmtINR(s.totalCollected)}</strong> • Pending: <strong class="${hasPending ? 'text-rose-700' : 'text-slate-600'}">${fmtINR(s.totalPending)}</strong>
+                  ${s.oldestDueStr ? ` • Due: <strong class="text-amber-800">${s.oldestDueStr}</strong>` : ''}
+                </p>
+              </div>
+              <div class="flex items-center gap-1.5 flex-wrap shrink-0">
+                ${hasPending ? `
+                  <button type="button" data-fee-wa="${s.clientId}" class="px-2 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-[10px]">💬 WA Remind</button>
+                  <button type="button" data-fee-part-toggle="${s.clientId}" class="px-2 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-800 border border-blue-200 font-bold text-[10px]">₹ Part Pay</button>
+                  <button type="button" data-fee-mark-paid="${s.clientId}" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 font-bold text-[10px]">✅ Mark Paid</button>
+                ` : ''}
+                <button type="button" data-fee-new-bill="${s.clientId}" class="px-2 py-1 rounded-lg bg-slate-900 hover:bg-slate-800 text-white font-bold text-[10px]">🧾 New Bill</button>
+              </div>
+            </div>
+            ${isPartialOpen ? `
+              <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-slate-200">
+                <input type="number" min="1" step="any" max="${s.totalPending}" id="inputPartPayAmt_${s.clientId}" placeholder="Received Rs. (max ${s.totalPending})" class="rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-mono w-44" />
+                <button type="button" data-fee-part-save="${s.clientId}" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white font-bold text-[11px]">Save Collection</button>
+                <button type="button" data-fee-part-cancel="${s.clientId}" class="px-2 py-1 rounded-lg bg-slate-200 text-slate-700 font-semibold text-[11px]">Cancel</button>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function sendPendingFeeWhatsApp(clientId) {
+      const summary = computeClientFeeSummaryList().find(s => s.clientId === clientId);
+      if (!summary || summary.totalPending <= 0) { showToast('No pending dues for this client.'); return; }
+      const fp = appState.firmProfile || { firmName: 'ANSARI AND ASSOCIATES', phone: '8793525470 - 9373525470' };
+      const payNote = document.getElementById('billPaymentNote')?.value.trim() || `GPay / PhonePe: ${fp.phone}`;
+      const msg = [
+        `Namaste *${summary.clientName}* ji,`,
+        ``,
+        `Aapki GST Return / Professional Consultancy fees ka *${fmtINR(summary.totalPending)}* balance pending hai.`,
+        summary.unpaidInvNos.length ? `🧾 *Pending Bill(s):* ${summary.unpaidInvNos.join(', ')}` : '',
+        summary.oldestDueStr ? `⏳ *Due Date:* ${summary.oldestDueStr}` : '',
+        `💳 *Payment Mode:* ${payNote}`,
+        ``,
+        `Kripya jald payment clear karke screenshot share kar dein. Dhanyavaad!`,
+        `— *${fp.firmName}* (${fp.phone})`
+      ].filter(Boolean).join('\n');
+
+      const cleanPhone = String(summary.clientPhone || '').replace(/\D/g, '').slice(-10);
+      const url = cleanPhone.length === 10
+        ? `https://wa.me/91${cleanPhone}?text=${encodeURIComponent(msg)}`
+        : `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank', 'noopener,noreferrer');
+    }
+
+    function exportPendingFeesReportPdf() {
+      if (!window.jspdf || !window.jspdf.jsPDF) { showToast('PDF engine loading... please check internet.'); return; }
+      const pendingList = computeClientFeeSummaryList().filter(s => s.totalPending > 0.01);
+      if (pendingList.length === 0) { showToast('Sabhi clients ki fees clear hai — koi pending dues nahi!'); return; }
+
+      const fp = appState.firmProfile || {
+        firmName: 'ANSARI AND ASSOCIATES',
+        address: 'Madina Park Master Colony Near Hotel Raat Raani Dhule 424001',
+        phone: '8793525470 - 9373525470',
+        email: 'ansariandassociatesdhule@gmail.com',
+        logoDataUrl: ''
+      };
+      const fmtRs = (v) => 'Rs. ' + (Number(v) || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+
+      doc.setFillColor(11, 33, 59);
+      doc.rect(0, 0, 210, 32, 'F');
+      doc.setFillColor(239, 92, 25);
+      doc.rect(0, 32, 210, 2.5, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text(fp.firmName || 'ANSARI AND ASSOCIATES', 14, 13);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text(`CLIENT PENDING FEE STATEMENT  |  As on ${new Date().toLocaleDateString('en-IN')}`, 14, 21);
+      doc.text(`Mob: ${fp.phone || ''}  |  ${fp.email || ''}`, 14, 27);
+
+      const totalBilled = round2(pendingList.reduce((s, x) => s + x.totalBilled, 0));
+      const totalPaid = round2(pendingList.reduce((s, x) => s + x.totalCollected, 0));
+      const totalPending = round2(pendingList.reduce((s, x) => s + x.totalPending, 0));
+
+      const rows = pendingList.map((s, idx) => [
+        String(idx + 1),
+        s.clientName,
+        s.unpaidInvNos.join(', ') || '-',
+        s.oldestDueStr || '-',
+        fmtRs(s.totalBilled),
+        fmtRs(s.totalCollected),
+        fmtRs(s.totalPending)
+      ]);
+      rows.push(['', 'GRAND TOTAL RECEIVABLE', `${pendingList.length} Client(s)`, '', fmtRs(totalBilled), fmtRs(totalPaid), fmtRs(totalPending)]);
+
+      doc.autoTable({
+        startY: 40,
+        head: [['Sr.', 'Client Name', 'Unpaid Invoice(s)', 'Due Date', 'Billed', 'Received', 'Pending']],
+        body: rows,
+        headStyles: { fillColor: [11, 33, 59], textColor: 255, fontSize: 8 },
+        styles: { fontSize: 7.8, cellPadding: 2.5 },
+        columnStyles: {
+          0: { halign: 'center', cellWidth: 10 },
+          4: { halign: 'right' }, 5: { halign: 'right' },
+          6: { halign: 'right', fontStyle: 'bold', textColor: [190, 18, 60] }
+        },
+        didParseCell: (data) => {
+          if (data.section === 'body' && data.row.index === rows.length - 1) {
+            data.cell.styles.fillColor = [255, 241, 242];
+            data.cell.styles.fontStyle = 'bold';
+          }
+        }
+      });
+
+      universalDownloadPdf(doc, `Pending_Fees_Statement_${new Date().toISOString().slice(0, 10)}.pdf`, 'Pending Fees Statement PDF');
+    }
+
+    const dashFeePillBtn = document.getElementById('trackerPillPendingFees');
+    if (dashFeePillBtn) dashFeePillBtn.addEventListener('click', () => switchTab('billing'));
+
+    const btnExpPendingFee = document.getElementById('btnExportPendingFeePdf');
+    if (btnExpPendingFee) btnExpPendingFee.addEventListener('click', exportPendingFeesReportPdf);
+
+    const feeSearchEl = document.getElementById('feeTrackerSearch');
+    if (feeSearchEl) feeSearchEl.addEventListener('input', renderClientFeeTracker);
+
+    document.addEventListener('click', e => {
+      const trkPdfCid = e.target.getAttribute('data-trk-pdf');
+      if (trkPdfCid) {
+        generateMonthlyGstSummaryPdf(trkPdfCid);
+        return;
+      }
+
+      const feeFilt = e.target.getAttribute('data-fee-filter');
+      if (feeFilt) {
+        activeFeeFilter = feeFilt;
+        document.querySelectorAll('.fee-filter-btn').forEach(b => {
+          if (b.getAttribute('data-fee-filter') === feeFilt) {
+            b.className = 'fee-filter-btn px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-[11px]';
+          } else {
+            b.className = 'fee-filter-btn px-2.5 py-1 rounded-lg bg-white border border-slate-300 text-slate-700 font-semibold text-[11px]';
+          }
+        });
+        renderClientFeeTracker();
+        return;
+      }
+
+      const feeWaCid = e.target.getAttribute('data-fee-wa');
+      if (feeWaCid) {
+        sendPendingFeeWhatsApp(feeWaCid);
+        return;
+      }
+
+      const feePartTog = e.target.getAttribute('data-fee-part-toggle');
+      if (feePartTog) {
+        openPartialPayClientId = (openPartialPayClientId === feePartTog) ? null : feePartTog;
+        renderClientFeeTracker();
+        return;
+      }
+
+      const feePartCancel = e.target.getAttribute('data-fee-part-cancel');
+      if (feePartCancel) {
+        openPartialPayClientId = null;
+        renderClientFeeTracker();
+        return;
+      }
+
+      const feePartSave = e.target.getAttribute('data-fee-part-save');
+      if (feePartSave) {
+        const inp = document.getElementById('inputPartPayAmt_' + feePartSave);
+        let amt = round2(parseFloat(inp?.value) || 0);
+        if (amt <= 0) { showToast('Valid received amount daalein.'); return; }
+        const bills = (appState.bills || []).filter(b => b.clientId === feePartSave && getBillPendingAmount(b) > 0.01);
+        let applied = 0;
+        for (const b of bills) {
+          if (amt <= 0.01) break;
+          const pen = getBillPendingAmount(b);
+          const take = round2(Math.min(pen, amt));
+          b.paidAmount = round2(getBillPaidAmount(b) + take);
+          if (b.paidAmount >= round2(Number(b.grandTotal) || 0) - 0.01) {
+            b.paid = true;
+            b.paidAmount = round2(Number(b.grandTotal) || 0);
+          }
+          amt = round2(amt - take);
+          applied = round2(applied + take);
+        }
+        openPartialPayClientId = null;
+        saveState();
+        renderAll();
+        showToast(`✓ ${fmtINR(applied)} payment recorded!`);
+        return;
+      }
+
+      const feeMarkPaid = e.target.getAttribute('data-fee-mark-paid');
+      if (feeMarkPaid) {
+        let count = 0;
+        (appState.bills || []).forEach(b => {
+          if (b.clientId === feeMarkPaid && !b.paid) {
+            b.paid = true;
+            b.paidAmount = round2(Number(b.grandTotal) || 0);
+            count++;
+          }
+        });
+        openPartialPayClientId = null;
+        saveState();
+        renderAll();
+        showToast(count > 0 ? `✓ ${count} bill(s) marked Paid!` : 'Already settled.');
+        return;
+      }
+
+      const feeNewBill = e.target.getAttribute('data-fee-new-bill');
+      if (feeNewBill) {
+        const selCl = document.getElementById('billSelectClient');
+        if (selCl && appState.clients.some(c => c.id === feeNewBill)) {
+          selCl.value = feeNewBill;
+          selCl.dispatchEvent(new Event('change'));
+          selCl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showToast('Client selected in Bill Generator below!');
+        }
+      }
+    });
+
+
+    // =========================================================================
+    // V7.6 PRO UPGRADE: CUSTOM BUSINESS CATEGORY + SMART AUTO-HSN MULTI-SELECT
+    // =========================================================================
+    const MASTER_GST_HSN_LIBRARY = [
+      // Tyres, Tubes & Auto Parts
+      { code: '4011', name: 'New Pneumatic Rubber Tyres (Car, Bike, Truck, Bus)', rate: 28, kw: 'tyre tire new car bike truck bus rubber wheel old' },
+      { code: '401170', name: 'New Agricultural / Tractor Tyres', rate: 18, kw: 'tyre tire tractor agriculture farm wheel' },
+      { code: '4012', name: 'Retreaded / Used / Old Pneumatic Tyres', rate: 28, kw: 'old tyre tire used retreaded second hand rubber' },
+      { code: '401219', name: 'Retreaded Rubber Tyres (Commercial / Passenger)', rate: 18, kw: 'old tyre tire retread remould commercial' },
+      { code: '4013', name: 'Inner Rubber Tubes for Tyres', rate: 28, kw: 'tyre tire tube inner rubber bike car truck' },
+      { code: '4004', name: 'Scrap / Waste Rubber & Cut Old Tyres', rate: 5, kw: 'old tyre tire scrap waste rubber cut bhangar' },
+      { code: '870870', name: 'Wheel Rims, Alloys & Tyre Accessories', rate: 28, kw: 'tyre tire wheel rim alloy auto parts' },
+      { code: '998729', name: 'Tyre Puncture, Wheel Alignment, Balancing & Repair', rate: 18, kw: 'tyre tire puncture repair alignment balancing fitting garage service' },
+      { code: '8708', name: 'Motor Vehicle Spare Parts & Accessories (4-Wheeler)', rate: 28, kw: 'auto spare parts car garage motor brake clutch filter' },
+      { code: '8714', name: 'Two-Wheeler / Bike & Scooter Spare Parts', rate: 28, kw: 'bike scooter motorcycle spare parts auto garage' },
+      { code: '271019', name: 'Engine Oil, Lubricants & Grease', rate: 18, kw: 'oil lubricant engine grease garage auto bike car' },
+      { code: '850710', name: 'Automotive / Inverter Lead-Acid Batteries', rate: 28, kw: 'battery inverter car bike auto solar' },
+      // Kirana, Grocery, Foods & E-Commerce
+      { code: '1006', name: 'Rice (Pre-packaged & Labelled)', rate: 5, kw: 'kirana grocery rice chawal food grain supermart' },
+      { code: '1101', name: 'Wheat Flour / Atta & Maida (Packaged)', rate: 5, kw: 'kirana grocery atta flour maida wheat food' },
+      { code: '1507', name: 'Edible Oils (Groundnut, Sunflower, Soyabean, Mustard)', rate: 5, kw: 'kirana grocery oil edible tel cooking food' },
+      { code: '1701', name: 'Sugar, Jaggery & Khandsari', rate: 5, kw: 'kirana grocery sugar shakkar gud food' },
+      { code: '0902', name: 'Tea, Tea Powder & Coffee', rate: 5, kw: 'kirana grocery tea chai coffee cafe food' },
+      { code: '1905', name: 'Biscuits, Bread, Cakes, Pastries & Bakery Items', rate: 18, kw: 'bakery cake biscuit bread pastry kirana snacks food' },
+      { code: '210690', name: 'Namkeen, Sweets, Mithai & Packaged Food Items', rate: 12, kw: 'sweets mithai namkeen farsan snacks bakery food kirana' },
+      { code: '3401', name: 'Bath Soaps, Washing Detergents & Cleaning Bars', rate: 18, kw: 'soap detergent washing kirana grocery fmcg' },
+      { code: '2202', name: 'Soft Drinks, Packaged Juices & Mineral Water', rate: 18, kw: 'cold drink juice water beverage kirana cafe hotel' },
+      { code: '996331', name: 'Restaurant, Hotel & Cloud Kitchen Food Service', rate: 5, kw: 'restaurant hotel cafe dhaba food biryani catering' },
+      { code: '998599', name: 'E-Commerce Platform Commission & Service Charge (SAC)', rate: 18, kw: 'ecommerce app commission platform service charge online' },
+      { code: '996812', name: 'Courier, Parcel & Local Delivery Service (SAC)', rate: 18, kw: 'delivery courier logistics parcel ecommerce transport' },
+      // Hardware, Construction, Paints & Sanitary
+      { code: '2523', name: 'Portland Cement (OPC / PPC)', rate: 28, kw: 'cement building material construction hardware' },
+      { code: '7214', name: 'TMT Steel Bars, Iron Rods & Angles', rate: 18, kw: 'steel iron tmt bar rod building construction hardware' },
+      { code: '3208', name: 'Paints, Varnishes, Enamels & Primers', rate: 18, kw: 'paint colour putty primer hardware building' },
+      { code: '3917', name: 'PVC / CPVC / UPVC Pipes & Pipe Fittings', rate: 18, kw: 'pipe pvc cpvc plumbing sanitary hardware water' },
+      { code: '6907', name: 'Ceramic, Vitrified & Porcelain Floor/Wall Tiles', rate: 18, kw: 'tiles marble granite ceramic sanitary building hardware' },
+      { code: '4412', name: 'Plywood, Blockboard, Laminates & Veneers', rate: 18, kw: 'plywood timber wood laminate mica furniture hardware' },
+      { code: '7318', name: 'Nuts, Bolts, Screws, Nails & Fasteners', rate: 18, kw: 'hardware nut bolt screw nail tools fastener' },
+      { code: '8301', name: 'Door Locks, Hinges, Handles & Fittings', rate: 18, kw: 'hardware lock hinge handle door plywood' },
+      // Garments, Textiles & Footwear
+      { code: '5208', name: 'Cotton Fabrics & Dress Materials', rate: 5, kw: 'cloth fabric cotton textile kapda garment saree' },
+      { code: '5407', name: 'Synthetic / Polyester Fabrics & Sarees', rate: 5, kw: 'saree synthetic fabric cloth textile kapda' },
+      { code: '6203', name: 'Readymade Garments (Up to Rs.1000 per piece)', rate: 5, kw: 'garment readymade shirt pant jeans cloth kapda' },
+      { code: '6204', name: 'Readymade Garments (Above Rs.1000 per piece)', rate: 12, kw: 'garment readymade ethnic kurta suit saree cloth' },
+      { code: '6402', name: 'Footwear, Shoes, Sandals & Chappals', rate: 12, kw: 'footwear shoe chappal sandal slipper leather' },
+      // Electricals & Electronics
+      { code: '8544', name: 'Insulated Electrical Wires & Cables', rate: 18, kw: 'wire cable electrical switch hardware light' },
+      { code: '8536', name: 'Electrical Switches, Sockets, MCB & Boards', rate: 18, kw: 'switch socket mcb electrical board hardware' },
+      { code: '9405', name: 'LED Bulbs, Tube Lights, Panel & Street Lights', rate: 18, kw: 'led bulb light tube lamp electrical' },
+      { code: '8471', name: 'Computers, Laptops, Printers & IT Hardware', rate: 18, kw: 'computer laptop printer cctv it electronics' },
+      { code: '852580', name: 'CCTV Cameras, DVR & Security Systems', rate: 18, kw: 'cctv camera security electronics computer' },
+      // Jewellery, Pharma, Agriculture, Stationery & Services
+      { code: '7113', name: 'Gold & Silver Jewellery / Ornaments', rate: 3, kw: 'gold silver jewellery jeweler sona chandi ornament' },
+      { code: '998892', name: 'Jewellery Making / Job Work Charges (SAC)', rate: 5, kw: 'jewellery making job work gold silver' },
+      { code: '3004', name: 'Allopathic / Ayurvedic Medicines & Formulations', rate: 5, kw: 'medicine pharma medical chemist pharmacy drug' },
+      { code: '3105', name: 'Agricultural Fertilizers & Plant Nutrients', rate: 5, kw: 'agro agriculture fertilizer khad krishi farm' },
+      { code: '3808', name: 'Insecticides, Pesticides & Fungicides', rate: 18, kw: 'agro agriculture pesticide insecticide krishi farm' },
+      { code: '1209', name: 'Agricultural Seeds (Exempt)', rate: 0, kw: 'agro agriculture seed beej krishi farm' },
+      { code: '4820', name: 'Notebooks, Registers, Diaries & Exercise Books', rate: 12, kw: 'stationery notebook register book paper office' },
+      { code: '4901', name: 'Printed Books & Educational Study Material (Exempt)', rate: 0, kw: 'book study school stationery printing' },
+      { code: '998912', name: 'Printing, Flex, Banner & Offset Services (SAC)', rate: 18, kw: 'printing flex banner offset card xerox stationery' },
+      { code: '996511', name: 'Goods Transport Agency (GTA) / Road Freight (SAC)', rate: 5, kw: 'transport gta freight truck tempo logistics' },
+      { code: '999722', name: 'Beauty Parlour, Salon & Grooming Services (SAC)', rate: 18, kw: 'salon parlour beauty hair spa grooming' },
+      { code: '999293', name: 'Coaching Classes, Tuition & Training Services (SAC)', rate: 18, kw: 'coaching tuition class education academy training' },
+      { code: '9954', name: 'Works Contract / Civil Construction Services (SAC)', rate: 18, kw: 'contractor construction civil works building' },
+      { code: '997212', name: 'Commercial Shop / Office Renting Services (SAC)', rate: 18, kw: 'rent shop office commercial property' },
+      { code: '998314', name: 'IT Design, Software & Website Development (SAC)', rate: 18, kw: 'software website app developer it tech consultancy' }
+    ];
+
+    let _builderCustomManualHsns = [];
+    let _builderSelectedCodes = new Set();
+    let _lastValidBizCatValue = 'general';
+
+    function renderBusinessCategorySelectOptions(selectedKey) {
+      const sel = document.getElementById('newClientBusinessType');
+      if (!sel) return;
+      const allCats = getAllBusinessCategories();
+      const target = selectedKey || sel.value || 'general';
+      const esc = v => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      const customKeys = new Set(Object.keys((appState && appState.customBusinessCategories) || {}));
+      const opts = Object.keys(allCats).map(k => {
+        const prefix = customKeys.has(k) ? '⭐ ' : '';
+        return `<option value="${esc(k)}">${prefix}${esc(allCats[k].label)} (${(allCats[k].items || []).length} HSN)</option>`;
+      });
+      opts.push('<option value="__ADD_NEW_CAT__">➕ Add New Business Category...</option>');
+      sel.innerHTML = opts.join('');
+      if (target && target !== '__ADD_NEW_CAT__' && allCats[target]) {
+        sel.value = target;
+        _lastValidBizCatValue = target;
+      } else {
+        sel.value = 'general';
+        _lastValidBizCatValue = 'general';
+      }
+    }
+
+    function getMatchingHsnsForQuery(queryText) {
+      const pool = _builderCustomManualHsns.concat(MASTER_GST_HSN_LIBRARY);
+      const q = String(queryText || '').toLowerCase().trim();
+      if (!q) return pool.slice(0, 14);
+      const tokens = q.split(/[^a-z0-9]+/).filter(t => t.length >= 2);
+      if (tokens.length === 0) return pool.slice(0, 14);
+      const scored = pool.map(item => {
+        const hay = `${item.code} ${item.name} ${item.kw || ''}`.toLowerCase();
+        let score = 0;
+        tokens.forEach(tok => {
+          if (item.code.toLowerCase().startsWith(tok)) score += 5;
+          if (hay.includes(tok)) score += 3;
+          // Singular/plural match (e.g. tyres -> tyre)
+          if (tok.endsWith('s') && tok.length > 3 && hay.includes(tok.slice(0, -1))) score += 2;
+        });
+        return { item, score };
+      }).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+      if (scored.length === 0) return pool.slice(0, 12);
+      // Include already-selected items at top even if query shifts
+      const shownCodes = new Set(scored.map(x => x.item.code));
+      const extras = pool.filter(i => _builderSelectedCodes.has(i.code) && !shownCodes.has(i.code));
+      return extras.concat(scored.map(x => x.item)).slice(0, 22);
+    }
+
+    function renderCustomCatHsnChecklist() {
+      const box = document.getElementById('customCatHsnResults');
+      const cntEl = document.getElementById('customCatSelectedCount');
+      if (!box) return;
+      const q = document.getElementById('customCatNameInput')?.value || '';
+      const matches = getMatchingHsnsForQuery(q);
+      const esc = v => String(v || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+      box.innerHTML = matches.map(it => {
+        const checked = _builderSelectedCodes.has(it.code) ? 'checked' : '';
+        return `
+          <label class="flex items-start gap-2 p-1.5 rounded-lg hover:bg-orange-50 cursor-pointer border ${checked ? 'border-orange-300 bg-orange-50/70' : 'border-transparent'}">
+            <input type="checkbox" data-cat-hsn-cb="${esc(it.code)}" ${checked} class="mt-0.5 accent-orange-600 rounded" />
+            <div class="min-w-0 flex-1 leading-tight">
+              <span class="font-mono font-bold text-slate-900 text-[11px]">${esc(it.code)}</span>
+              <span class="ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-100 text-slate-700">${it.rate}%</span>
+              <p class="text-[11px] text-slate-600 truncate">${esc(it.name)}</p>
+            </div>
+          </label>
+        `;
+      }).join('');
+      if (cntEl) cntEl.textContent = `${_builderSelectedCodes.size} HSN Selected`;
+    }
+
+    function openCustomCategoryBuilder() {
+      const box = document.getElementById('customCategoryBuilderBox');
+      if (!box) return;
+      _builderSelectedCodes = new Set();
+      _builderCustomManualHsns = [];
+      const nameInp = document.getElementById('customCatNameInput');
+      if (nameInp) nameInp.value = '';
+      box.classList.remove('hidden');
+      renderCustomCatHsnChecklist();
+      if (nameInp) nameInp.focus();
+    }
+
+    function closeCustomCategoryBuilder(restoreVal) {
+      const box = document.getElementById('customCategoryBuilderBox');
+      if (box) box.classList.add('hidden');
+      const sel = document.getElementById('newClientBusinessType');
+      if (sel && sel.value === '__ADD_NEW_CAT__') {
+        sel.value = restoreVal || _lastValidBizCatValue || 'general';
+      }
+    }
+
+    const bizSelEl = document.getElementById('newClientBusinessType');
+    if (bizSelEl) {
+      bizSelEl.addEventListener('change', () => {
+        if (bizSelEl.value === '__ADD_NEW_CAT__') {
+          openCustomCategoryBuilder();
+        } else {
+          _lastValidBizCatValue = bizSelEl.value;
+          closeCustomCategoryBuilder(bizSelEl.value);
+        }
+      });
+    }
+
+    const btnToggleNewCat = document.getElementById('btnToggleNewCatBuilder');
+    if (btnToggleNewCat) {
+      btnToggleNewCat.addEventListener('click', () => {
+        const box = document.getElementById('customCategoryBuilderBox');
+        if (box && !box.classList.contains('hidden')) {
+          closeCustomCategoryBuilder();
+        } else {
+          openCustomCategoryBuilder();
+        }
+      });
+    }
+    const btnCloseNewCat = document.getElementById('btnCloseNewCatBuilder');
+    if (btnCloseNewCat) btnCloseNewCat.addEventListener('click', () => closeCustomCategoryBuilder());
+
+    const customCatNameEl = document.getElementById('customCatNameInput');
+    if (customCatNameEl) {
+      customCatNameEl.addEventListener('input', () => {
+        renderCustomCatHsnChecklist();
+      });
+    }
+
+    const customCatHsnResultsEl = document.getElementById('customCatHsnResults');
+    if (customCatHsnResultsEl) {
+      customCatHsnResultsEl.addEventListener('change', e => {
+        const code = e.target.getAttribute('data-cat-hsn-cb');
+        if (!code) return;
+        if (e.target.checked) _builderSelectedCodes.add(code);
+        else _builderSelectedCodes.delete(code);
+        renderCustomCatHsnChecklist();
+      });
+    }
+
+    const btnSelAllHsn = document.getElementById('btnCatSelectAllHsn');
+    if (btnSelAllHsn) {
+      btnSelAllHsn.addEventListener('click', () => {
+        const q = document.getElementById('customCatNameInput')?.value || '';
+        getMatchingHsnsForQuery(q).forEach(it => _builderSelectedCodes.add(it.code));
+        renderCustomCatHsnChecklist();
+      });
+    }
+
+    const btnClrAllHsn = document.getElementById('btnCatClearAllHsn');
+    if (btnClrAllHsn) {
+      btnClrAllHsn.addEventListener('click', () => {
+        _builderSelectedCodes.clear();
+        renderCustomCatHsnChecklist();
+      });
+    }
+
+    const btnAddManHsn = document.getElementById('btnAddManualCatHsn');
+    if (btnAddManHsn) {
+      btnAddManHsn.addEventListener('click', () => {
+        const code = (document.getElementById('manualCatHsnCode')?.value || '').trim().replace(/\s+/g, '');
+        const desc = (document.getElementById('manualCatHsnDesc')?.value || '').trim();
+        const rate = parseFloat(document.getElementById('manualCatHsnRate')?.value) || 0;
+        if (!code || !desc) { showToast('HSN Code aur Description dono daalein.'); return; }
+        _builderCustomManualHsns.unshift({ code, name: desc, rate, kw: `${code} ${desc}` });
+        _builderSelectedCodes.add(code);
+        document.getElementById('manualCatHsnCode').value = '';
+        document.getElementById('manualCatHsnDesc').value = '';
+        renderCustomCatHsnChecklist();
+        showToast(`✓ HSN ${code} added & selected!`);
+      });
+    }
+
+    const btnSaveCustomCat = document.getElementById('btnSaveCustomCategory');
+    if (btnSaveCustomCat) {
+      btnSaveCustomCat.addEventListener('click', () => {
+        const label = (document.getElementById('customCatNameInput')?.value || '').trim();
+        if (!label) { showToast('New Business Category ka naam daalein.'); return; }
+        if (_builderSelectedCodes.size === 0) { showToast('Kam se kam 1 HSN code tick karein.'); return; }
+        const pool = _builderCustomManualHsns.concat(MASTER_GST_HSN_LIBRARY);
+        const chosenItems = [];
+        const seen = new Set();
+        pool.forEach(it => {
+          if (_builderSelectedCodes.has(it.code) && !seen.has(it.code)) {
+            seen.add(it.code);
+            chosenItems.push({ code: it.code, name: it.name, rate: Number(it.rate) || 0 });
+          }
+        });
+        const slug = 'custom_' + label.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '').slice(0, 28) + '_' + String(Date.now()).slice(-4);
+        if (!appState.customBusinessCategories) appState.customBusinessCategories = {};
+        appState.customBusinessCategories[slug] = { label, items: chosenItems };
+        saveState();
+        renderBusinessCategorySelectOptions(slug);
+        closeCustomCategoryBuilder(slug);
+        showToast(`✓ "${label}" saved with ${chosenItems.length} HSN code(s)!`);
+      });
+    }
+
+    // Ensure custom categories populate on initial load
+    renderBusinessCategorySelectOptions('general');
 
     // Initialize App & Lock Screen on Load
     applyLockScreenOnInit();
